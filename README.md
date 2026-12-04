@@ -8,6 +8,8 @@ características del catálogo, factores latentes, árboles de decisión y funci
 El proyecto genera sus propios datos sintéticos reproducibles, ejecuta todo el pipeline con un comando y
 produce un informe HTML autocontenido con las evidencias.
 
+**Demo:** https://streamflix-recommender.vercel.app/ · **Código:** https://github.com/jinmyangel00-max/streamflix-recommender
+
 ## Resultados principales
 
 Dataset de demostración: **5.000 usuarios, 1.200 películas y 297.999 interacciones** (semilla 42).
@@ -63,7 +65,9 @@ El repositorio incluye `vercel.json` con `outputDirectory: site`. Para publicar:
 npx vercel --prod
 ```
 
-Demo: **URL pendiente de publicación**.
+Demo: **https://streamflix-recommender.vercel.app/**
+
+El proyecto está conectado al repositorio de GitHub, por lo que cada `push` a `main` vuelve a desplegar la app.
 
 ## Inicio rápido
 

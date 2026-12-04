@@ -7,3 +7,5 @@ reports/
 data/synthetic/
 data/external/
 *.egg-info/
+
+.vercel
