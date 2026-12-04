@@ -6,8 +6,8 @@
 (function () {
   "use strict";
 
-  /* URL del repositorio. Se reemplaza al publicar en GitHub. */
-  var REPO_URL = "https://github.com/";
+  /* URL del repositorio publicado. */
+  var REPO_URL = "https://github.com/jinmyangel00-max/streamflix-recommender";
 
   document.querySelectorAll(".repo-link").forEach(function (link) {
     link.href = REPO_URL;
