@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamFlix · Califica películas, descubre tu próxima historia</title>
+  <meta name="description" content="Demo interactiva de un sistema de recomendación personalizado: califica películas y recibe recomendaciones con contenido, usuarios similares, SVD, árboles de decisión y recursividad.">
+  <meta name="theme-color" content="#08080b">
+  <meta property="og:title" content="StreamFlix · Tu próxima película empieza por tus gustos">
+  <meta property="og:description" content="Califica películas y deja que el motor híbrido del prototipo construya tu perfil y te recomiende.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e50914'/%3E%3Cpath d='M18 17h28v7H27v7h16v7H27v9h-9z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="index.html">
+        <span class="logo-mark" aria-hidden="true">S</span>
+        <span class="logo-text">STREAMFLIX <b>LAB</b></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <a href="#inicio" class="active">Inicio</a>
+        <a href="#recomendaciones">Para ti</a>
+        <a href="#peliculas">Películas</a>
+        <a href="#mi-lista">Mi lista</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="propuesta.html">Propuesta</a>
+        <a href="informe.html" target="_blank" rel="noopener">Informe <span aria-hidden="true">↗</span></a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+        <button class="icon-btn" id="searchToggle" type="button" aria-label="Buscar películas" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        </button>
+        <div class="search-field" id="searchField">
+          <input id="searchInput" type="search" placeholder="Título, género o director" autocomplete="off" aria-label="Buscar en el catálogo">
+          <button class="icon-btn" id="searchClose" type="button" aria-label="Cerrar búsqueda">×</button>
+        </div>
+        <button class="profile-btn" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="avatar" id="profileAvatar" style="--avatar:#e50914">T</span>
+          <span class="profile-name" id="profileName">Tú</span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </button>
+        <div class="profile-menu" id="profileMenu" hidden></div>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <main id="contenido">
+    <!-- ============================================================ HERO -->
+    <section class="hero" id="inicio" aria-labelledby="heroTitle">
+      <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true"></div>
+      <div class="hero-fade" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="hero-kicker" id="heroKicker">Recomendación #1 para ti</p>
+          <h1 id="heroTitle">Tu próxima historia empieza por tus gustos.</h1>
+          <div class="hero-meta" id="heroMeta">
+            <span class="match">98% para ti</span><span>2025</span><span>16+</span><span>112 min</span>
+          </div>
+          <p class="hero-synopsis" id="heroSynopsis">
+            Califica algunas películas y el motor híbrido construirá un perfil con tus géneros, décadas y directores afines.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-play" id="heroPlay" type="button"><span aria-hidden="true">▶</span> Reproducir</button>
+            <button class="btn btn-soft" id="heroInfo" type="button">Más información</button>
+            <button class="btn-icon-lg" id="heroList" type="button" aria-label="Añadir a mi lista">+</button>
+          </div>
+          <p class="hero-reason" id="heroReason">El motor combina contenido, usuarios similares, factores latentes y un árbol CART.</p>
+        </div>
+
+        <aside class="taste-card" aria-labelledby="tasteTitle">
+          <div class="taste-head">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="tasteTitle">Tu perfil de gusto</span>
+          </div>
+          <div class="taste-chips" id="tasteGenres">
+            <span class="taste-empty">Aún sin valoraciones</span>
+          </div>
+          <p class="taste-summary" id="tasteSummary">Califica al menos 3 películas para activar la personalización.</p>
+          <div class="taste-stats" id="tasteStats">
+            <div><strong>0</strong><span>valoradas</span></div>
+            <div><strong>—</strong><span>vecinos</span></div>
+            <div><strong>—</strong><span>coincidencia</span></div>
+          </div>
+          <button class="btn btn-outline" id="calibrateBtn" type="button">Calibrar mis gustos</button>
+        </aside>
+      </div>
+    </section>
+
+    <div class="coldstart" id="coldstart" hidden>
+      <div>
+        <strong>Valora una película para personalizar esta selección.</strong>
+        <p>Con 3 valoraciones ya cambian el orden, las explicaciones y tu árbol de recomendación.</p>
+      </div>
+      <button class="btn btn-primary" id="coldstartBtn" type="button">Empezar a calificar</button>
+    </div>
+
+    <section class="rows-section" id="recomendaciones" aria-label="Recomendaciones">
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <section class="search-section" id="buscar" hidden aria-live="polite">
+      <div class="section-head">
+        <span class="kicker">Búsqueda</span>
+        <h2 id="searchTitle">Resultados</h2>
+        <p id="searchCount">Escribe al menos dos caracteres.</p>
+      </div>
+      <div class="catalog-grid" id="searchGrid"></div>
+    </section>
+
+    <!-- ======================================================== CATALOG -->
+    <section class="block" id="peliculas">
+      <div class="section-head">
+        <span class="kicker">Dataset cargado</span>
+        <h2>Explorar catálogo</h2>
+        <p>1.200 películas con rating observado, popularidad y características. Filtra por género y abre cualquier ficha para calificarla.</p>
+      </div>
+      <div class="chips" id="genreChips" role="group" aria-label="Filtrar por género"></div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+      <div class="center-actions">
+        <button class="btn btn-ghost" id="loadMore" type="button">Ver más películas</button>
+      </div>
+    </section>
+
+    <!-- ======================================================== MY LIST -->
+    <section class="block alt" id="mi-lista">
+      <div class="section-head">
+        <span class="kicker">Guardadas</span>
+        <h2>Mi lista</h2>
+        <p>Las películas que guardes se quedan en este navegador. También puedes quitar tus valoraciones cuando quieras.</p>
+      </div>
+      <div class="catalog-grid" id="myListGrid"></div>
+      <div class="empty-state" id="myListEmpty">
+        <span aria-hidden="true">＋</span>
+        <h3>Tu lista está vacía</h3>
+        <p>Pasa el cursor por una portada y pulsa “+” para guardarla.</p>
+      </div>
+    </section>
+
+    <!-- ==================================================== HOW IT WORKS -->
+    <section class="block" id="como-funciona">
+      <div class="section-head">
+        <span class="kicker">Motor en vivo</span>
+        <h2>Así se construye tu recomendación</h2>
+        <p>Tu perfil se calcula en el navegador con las señales del prototipo. El pipeline completo en Python, la validación cruzada y el A/B están en el informe.</p>
+      </div>
+
+      <div class="engine-grid">
+        <article class="engine-card">
+          <span class="engine-num">01</span>
+          <h3>Características del contenido</h3>
+          <p>Géneros, década, idioma y director. Si te gusta la ciencia ficción de los 2010, el motor lo aprende.</p>
+          <span class="engine-tag">TF-IDF · coseno</span>
+        </article>
+        <article class="engine-card">
+          <span class="engine-num">02</span>
+          <h3>Usuarios similares</h3>
+          <p>Buscamos los perfiles del dataset con factores latentes más parecidos a los tuyos y ponderamos sus gustos.</p>
+          <span class="engine-tag">KNN · SVD</span>
+        </article>
+        <article class="engine-card">
+          <span class="engine-num">03</span>
+          <h3>Árbol de decisión</h3>
+          <p>Un CART entrenado estima la probabilidad de que una película te guste y reordena los candidatos.</p>
+          <span class="engine-tag">CART · 6 niveles</span>
+        </article>
+        <article class="engine-card">
+          <span class="engine-num">04</span>
+          <h3>Selección recursiva</h3>
+          <p>El ranking se organiza en un árbol usuario → género → década → película, con poda y explicación del camino.</p>
+          <span class="engine-tag">Recursividad</span>
+        </article>
+      </div>
+
+      <div class="live-panel">
+        <div class="live-panel-head">
+          <div>
+            <span class="kicker">Tu motor ahora mismo</span>
+            <h3>Perfil calculado con tus valoraciones</h3>
+          </div>
+          <span class="live-badge"><span aria-hidden="true"></span> en vivo</span>
+        </div>
+        <div class="live-stats" id="liveStats"></div>
+        <div class="live-split">
+          <div>
+            <h4>Qué pesa en el árbol</h4>
+            <div class="importance-bars" id="importanceBars"></div>
+            <p class="small-note">Importancia de variables del CART entrenado. La afinidad de género y la calidad media de la película son las señales dominantes.</p>
+          </div>
+          <div>
+            <h4>Tu árbol de recomendación</h4>
+            <pre class="mini-tree" id="treePreview">Califica películas para generar tu árbol.</pre>
+            <button class="btn btn-ghost btn-sm" id="openTree" type="button">Ver árbol completo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="evidence-grid">
+        <div class="evidence-card">
+          <span class="kicker">Rendimiento del prototipo</span>
+          <h3>NDCG@10 por modelo</h3>
+          <div class="model-bars" id="modelBars"></div>
+          <p class="small-note">Evaluación temporal con 59.590 interacciones de test. El híbrido mejora un 50,1% al sistema actual.</p>
+        </div>
+        <div class="evidence-card">
+          <span class="kicker">Validación</span>
+          <h3>Cross-validation 5-fold</h3>
+          <div class="metric-pairs" id="cvStats"></div>
+          <p class="small-note">El árbol se entrena sin fuga: features con el 85% inicial y etiquetas con el 15% final del train.</p>
+        </div>
+        <div class="evidence-card">
+          <span class="kicker">Comparación con el sistema actual</span>
+          <h3>A/B simulado</h3>
+          <div class="metric-pairs" id="abStats"></div>
+          <p class="small-note">Simulación contrafactual declarada sobre datos ficticios. No sustituye un experimento real.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= DATASET -->
+    <section class="block alt" id="datos">
+      <div class="section-head">
+        <span class="kicker">Datos cargados</span>
+        <h2>El dataset que alimenta la demo</h2>
+        <p>Datos sintéticos reproducibles con semilla 42. El catálogo, las interacciones y las métricas se generan con el pipeline del repositorio.</p>
+      </div>
+      <div class="dataset-stats" id="datasetStats"></div>
+      <div class="table-wrap">
+        <table>
+          <caption>Esquema del dataset del prototipo</caption>
+          <thead><tr><th>Tabla</th><th>Campos principales</th><th>Uso en el sistema</th></tr></thead>
+          <tbody>
+            <tr><td><code>users</code></td><td>user_id, country, plan, age, activity_level</td><td>Perfil, segmentación y cold-start</td></tr>
+            <tr><td><code>movies</code></td><td>movie_id, title, year, genres, director, duration_min, language</td><td>Características de contenido</td></tr>
+            <tr><td><code>interactions</code></td><td>user_id, movie_id, timestamp, rating, completion_pct, minutes_watched</td><td>Historial, entrenamiento y evaluación</td></tr>
+            <tr><td><code>latent_factors</code></td><td>preferencias latentes del generador</td><td>Validación del EDA y del A/B, nunca del entrenamiento</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dataset-actions">
+        <a class="btn btn-ghost" href="propuesta.html#datos">Ver diccionario completo</a>
+        <a class="btn btn-ghost" href="assets/metrics.json" download>Descargar metrics.json</a>
+        <a class="btn btn-ghost" href="informe.html" target="_blank" rel="noopener">Informe técnico ↗</a>
+      </div>
+    </section>
+
+    <!-- ===================================================== METHODOLOGY -->
+    <section class="block" id="metodologia">
+      <div class="section-head">
+        <span class="kicker">Cobertura de la propuesta</span>
+        <h2>Los 11 puntos, dentro y fuera de la app</h2>
+        <p>La app demuestra la experiencia; la propuesta y el informe documentan los datos, la evaluación y la arquitectura.</p>
+      </div>
+      <div class="method-grid">
+        <a class="method-card" href="propuesta.html#datos"><span>01</span><h3>Datos disponibles</h3><p>5.000 usuarios, 1.200 películas y 297.999 interacciones reproducibles.</p><b>Cubierto ↗</b></a>
+        <a class="method-card" href="propuesta.html#eda"><span>02</span><h3>Patrones y correlaciones</h3><p>EDA con 7 figuras, cola larga, rating, finalización y segmentos.</p><b>Cubierto ↗</b></a>
+        <a class="method-card" href="propuesta.html#eda"><span>03</span><h3>Preferencias con IA</h3><p>KMeans no supervisado y perfil de gusto por usuario.</p><b>Cubierto ↗</b></a>
+        <a class="method-card" href="propuesta.html#modelos"><span>04</span><h3>Usuarios similares</h3><p>KNN usuario-usuario y vecinos en factores latentes.</p><b>En vivo ↗</b></a>
+        <a class="method-card" href="propuesta.html#modelos"><span>05</span><h3>Características de películas</h3><p>TF-IDF de género, década e idioma con similitud coseno.</p><b>En vivo ↗</b></a>
+        <a class="method-card" href="#como-funciona"><span>06</span><h3>Árboles de decisión</h3><p>CART para estimar si una película gustará y reordenar candidatos.</p><b>En vivo ↗</b></a>
+        <a class="method-card" href="#como-funciona"><span>07</span><h3>Funciones recursivas</h3><p>Construcción, poda, recorrido, top-k y explicación recursiva.</p><b>En vivo ↗</b></a>
+        <a class="method-card" href="propuesta.html#modelos"><span>08</span><h3>Cross-validation</h3><p>5-fold sobre interacciones para árbol y SVD, sin fuga.</p><b>Cubierto ↗</b></a>
+        <a class="method-card" href="propuesta.html#modelos"><span>09</span><h3>Rendimiento de modelos</h3><p>NDCG, recall, cobertura, diversidad y latencia por usuario.</p><b>Cubierto ↗</b></a>
+        <a class="method-card" href="propuesta.html#ab"><span>10</span><h3>Comparación A/B</h3><p>Satisfacción, minutos, finalización y rating esperado.</p><b>Simulado ↗</b></a>
+        <a class="method-card" href="propuesta.html#casos"><span>11</span><h3>Casos de éxito</h3><p>Netflix, YouTube, Amazon, Spotify y Disney+ con fuentes.</p><b>Cubierto ↗</b></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true">S</span><span class="logo-text">STREAMFLIX <b>LAB</b></span></a>
+        <p>Demo de portafolio de un sistema de recomendación personalizado. Datos ficticios reproducibles y A/B simulado declarado.</p>
+      </div>
+      <div>
+        <h4>Producto</h4>
+        <a href="#recomendaciones">Para ti</a>
+        <a href="#peliculas">Catálogo</a>
+        <a href="#mi-lista">Mi lista</a>
+        <a href="#como-funciona">Cómo funciona</a>
+      </div>
+      <div>
+        <h4>Documentación</h4>
+        <a href="propuesta.html">Propuesta completa</a>
+        <a href="informe.html" target="_blank" rel="noopener">Informe técnico</a>
+        <a class="repo-link" href="#" target="_blank" rel="noopener">Repositorio</a>
+        <a href="assets/metrics.json" download>Métricas JSON</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span id="year">2026</span> StreamFlix Lab · Prototipo de portafolio. No afiliado a Netflix, YouTube, Amazon, Spotify ni Disney+.</p>
+      <p>Los títulos y sinopsis son ficticios. Las cifras de costos son estimaciones y el A/B es una simulación.</p>
+    </div>
+  </footer>
+
+  <!-- ============================================================ MODALS -->
+  <div class="modal" id="movieModal" hidden>
+    <div class="modal-backdrop" data-close="movie"></div>
+    <div class="modal-card movie-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" type="button" data-close="movie" aria-label="Cerrar">×</button>
+      <div class="modal-art" id="modalArt"></div>
+      <div class="modal-body">
+        <p class="modal-kicker" id="modalKicker">Recomendación para ti</p>
+        <h2 id="modalTitle">Película</h2>
+        <div class="modal-meta" id="modalMeta"></div>
+        <p class="modal-synopsis" id="modalSynopsis"></p>
+        <div class="reason-box">
+          <h3>Por qué te la recomendamos</h3>
+          <p id="modalReason"></p>
+          <div class="path-chips" id="modalPath"></div>
+        </div>
+        <div class="score-breakdown" id="modalScores"></div>
+        <div class="rating-box">
+          <div>
+            <h3>Tu calificación</h3>
+            <p id="modalRatingLabel">Sin calificar</p>
+          </div>
+          <div class="stars" id="modalStars" role="group" aria-label="Calificar película"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-play" id="modalPlay" type="button"><span aria-hidden="true">▶</span> Reproducir</button>
+          <button class="btn btn-soft" id="modalList" type="button">+ Mi lista</button>
+          <button class="btn btn-ghost" id="modalTree" type="button">Ver explicación recursiva</button>
+        </div>
+        <p class="modal-foot" id="modalFoot"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="onboarding" hidden>
+    <div class="modal-backdrop" data-close="onboarding"></div>
+    <div class="modal-card onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <button class="modal-close" type="button" data-close="onboarding" aria-label="Cerrar">×</button>
+      <div class="onboarding-head">
+        <span class="kicker">Empieza por lo que ya viste</span>
+        <h2 id="onboardingTitle">Califica películas. El resto lo aprende el motor.</h2>
+        <p>Con 3 valoraciones ya se activa la personalización. Usa las estrellas; puedes cambiarlas después en cualquier ficha.</p>
+      </div>
+      <div class="onboarding-progress">
+        <div class="progress-info"><span id="onboardingCount">0 de 3 valoradas</span><span id="onboardingHint">Elige las que hayas visto</span></div>
+        <div class="progress-track"><i id="onboardingBar" style="--w:0%"></i></div>
+      </div>
+      <div class="onboarding-grid" id="onboardingGrid"></div>
+      <div class="onboarding-actions">
+        <button class="btn btn-primary" id="onboardingDone" type="button" disabled>Generar mis recomendaciones</button>
+        <button class="btn btn-ghost" id="onboardingSkip" type="button">Explorar sin calificar</button>
+      </div>
+      <div class="samples">
+        <p>¿Solo quieres ver cómo funciona? Prueba con un perfil real del dataset:</p>
+        <div class="sample-chips" id="sampleChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="treeModal" hidden>
+    <div class="modal-backdrop" data-close="tree"></div>
+    <div class="modal-card tree-modal" role="dialog" aria-modal="true" aria-labelledby="treeTitle">
+      <button class="modal-close" type="button" data-close="tree" aria-label="Cerrar">×</button>
+      <span class="kicker">Recursividad</span>
+      <h2 id="treeTitle">Tu árbol de recomendación</h2>
+      <p class="tree-lead">Usuario → género → década → película. Cada nodo se poda y se recorre con funciones recursivas; el camino de cada hoja es su explicación.</p>
+      <div class="tree-layout">
+        <pre class="ascii-tree" id="fullTree"></pre>
+        <div class="tree-side">
+          <h3>Camino de la recomendación principal</h3>
+          <div class="path-chips" id="treePath"></div>
+          <h3>Funciones que intervienen</h3>
+          <ul class="check-list">
+            <li><code>buildTree</code>: construye usuario → género → década → película.</li>
+            <li><code>pruneTree</code>: elimina ramas por score y profundidad.</li>
+            <li><code>flattenRecursive</code>: extrae las hojas.</li>
+            <li><code>topKRecursive</code>: combina top-k con divide y vencerás.</li>
+            <li><code>explainRecursive</code>: devuelve el camino explicado.</li>
+            <li><code>countNodes</code>: cuenta la estructura recursivamente.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="player" id="player" hidden>
+    <div class="player-backdrop" id="playerBackdrop"></div>
+    <button class="player-close" type="button" data-close="player" aria-label="Cerrar reproducción">×</button>
+    <div class="player-content">
+      <span class="player-label">Vista previa simulada · demo sin video</span>
+      <h2 id="playerTitle">Película</h2>
+      <p id="playerMeta"></p>
+      <div class="player-controls">
+        <span class="player-play" aria-hidden="true">❚❚</span>
+        <div class="player-track"><i id="playerBar"></i></div>
+        <span id="playerTime">00:00 / 01:42</span>
+      </div>
+      <p class="player-note">El reproductor es una simulación visual. El prototipo se centra en el ranking y la explicación de recomendaciones.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="loading" id="loading"><div class="spinner"></div><p>Cargando catálogo y motor…</p></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

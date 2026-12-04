@@ -1,0 +1,743 @@
+{
+  "config": {
+    "seed": 42,
+    "n_users": 5000,
+    "n_movies": 1200,
+    "min_interactions": 30,
+    "max_interactions": 100,
+    "test_fraction": 0.2,
+    "n_eval_users": 500,
+    "n_recommendations": 10,
+    "svd_components": 32,
+    "knn_neighbors": 40,
+    "tree_max_depth": 7,
+    "tree_min_samples_leaf": 40,
+    "tree_ccp_alpha": 0.0005,
+    "candidate_pool": 150,
+    "weight_content": 0.3,
+    "weight_collaborative": 0.35,
+    "weight_svd": 0.35,
+    "tree_rerank_weight": 0.55,
+    "ab_users": 400,
+    "bootstrap_samples": 2000
+  },
+  "dataset": "synthetic",
+  "data_summary": {
+    "usuarios": 5000,
+    "peliculas": 1200,
+    "interacciones": 297999,
+    "densidad_pct": 4.96665,
+    "rating_medio": 3.2927929288353317,
+    "rating_std": 0.7325195660008841,
+    "completion_media": 0.31093476488176136,
+    "minutos_medios": 32.44492632525613,
+    "fecha_inicio": "2024-06-15",
+    "fecha_fin": "2026-12-01",
+    "generos": 12
+  },
+  "split": {
+    "train": 238409,
+    "test": 59590,
+    "eval_users": 500
+  },
+  "timings": {
+    "Actual (popularidad + genero)": 2.2799998987466097e-05,
+    "Contenido (TF-IDF + coseno)": 2.3999964469112456e-06,
+    "Colaborativo (usuarios similares)": 0.10496930000226712,
+    "SVD (factores latentes)": 0.21762009999656584,
+    "Arbol de decision (CART)": 1.1219055999972625,
+    "Hibrido (contenido + colaborativo + arbol)": 1.2474875999978394
+  },
+  "benchmarks": {
+    "Actual (popularidad + genero)": {
+      "segundos_por_lote": 0.0016924333322094753,
+      "usuarios_por_lote": 200,
+      "ms_por_usuario": 0.008462166661047377
+    },
+    "Contenido (TF-IDF + coseno)": {
+      "segundos_por_lote": 0.007332533336011693,
+      "usuarios_por_lote": 200,
+      "ms_por_usuario": 0.036662666680058464
+    },
+    "Colaborativo (usuarios similares)": {
+      "segundos_por_lote": 0.09523146666469984,
+      "usuarios_por_lote": 200,
+      "ms_por_usuario": 0.4761573333234992
+    },
+    "SVD (factores latentes)": {
+      "segundos_por_lote": 0.0008036666671008182,
+      "usuarios_por_lote": 200,
+      "ms_por_usuario": 0.004018333335504091
+    },
+    "Arbol de decision (CART)": {
+      "segundos_por_lote": 0.10428469999897061,
+      "usuarios_por_lote": 200,
+      "ms_por_usuario": 0.521423499994853
+    },
+    "Hibrido (contenido + colaborativo + arbol)": {
+      "segundos_por_lote": 0.1665197333350079,
+      "usuarios_por_lote": 200,
+      "ms_por_usuario": 0.8325986666750396
+    }
+  },
+  "models_table": [
+    {
+      "modelo": "Hibrido (contenido + colaborativo + arbol)",
+      "precision@5": 0.018,
+      "recall@10": 0.03790411255411255,
+      "ndcg@10": 0.03027522095659173,
+      "map@10": 0.013918247354497353,
+      "hit_rate@10": 0.152,
+      "cobertura": 0.45916666666666667,
+      "novedad": 0.9160051274586335,
+      "diversidad": 0.6633945688945844,
+      "ms_por_usuario": 10.747252000001026
+    },
+    {
+      "modelo": "Colaborativo (usuarios similares)",
+      "precision@5": 0.0148,
+      "recall@10": 0.03361911976911977,
+      "ndcg@10": 0.026967082644686342,
+      "map@10": 0.012695217309145882,
+      "hit_rate@10": 0.134,
+      "cobertura": 0.6158333333333333,
+      "novedad": 0.8681520798404028,
+      "diversidad": 0.7012115789473685,
+      "ms_por_usuario": 7.504504199998337
+    },
+    {
+      "modelo": "SVD (factores latentes)",
+      "precision@5": 0.018,
+      "recall@10": 0.03383419913419913,
+      "ndcg@10": 0.02427506480183434,
+      "map@10": 0.009698293650793652,
+      "hit_rate@10": 0.142,
+      "cobertura": 0.22833333333333333,
+      "novedad": 0.6752352323692332,
+      "diversidad": 0.7261475438596492,
+      "ms_por_usuario": 1.8867020000034245
+    },
+    {
+      "modelo": "Arbol de decision (CART)",
+      "precision@5": 0.0128,
+      "recall@10": 0.035565151515151515,
+      "ndcg@10": 0.02358670330347338,
+      "map@10": 0.009890033068783069,
+      "hit_rate@10": 0.13,
+      "cobertura": 0.4475,
+      "novedad": 1.0163652347129692,
+      "diversidad": 0.4988375438596491,
+      "ms_por_usuario": 7.084065399991232
+    },
+    {
+      "modelo": "Actual (popularidad + genero)",
+      "precision@5": 0.0124,
+      "recall@10": 0.027566810966810965,
+      "ndcg@10": 0.020167867355965208,
+      "map@10": 0.008114057067271354,
+      "hit_rate@10": 0.118,
+      "cobertura": 0.18416666666666667,
+      "novedad": 0.48110918867389385,
+      "diversidad": 0.7007361403508773,
+      "ms_por_usuario": 2.1696171999938088
+    },
+    {
+      "modelo": "Contenido (TF-IDF + coseno)",
+      "precision@5": 0.0112,
+      "recall@10": 0.024822294372294374,
+      "ndcg@10": 0.017013119447513523,
+      "map@10": 0.007032607709750566,
+      "hit_rate@10": 0.098,
+      "cobertura": 0.6783333333333333,
+      "novedad": 1.120710573278459,
+      "diversidad": 0.4986959649122808,
+      "ms_por_usuario": 2.569952000005287
+    }
+  ],
+  "rating_table": [
+    {
+      "modelo": "Media global (referencia)",
+      "rmse": 0.7279519438743591,
+      "mae": 0.6046522259712219
+    },
+    {
+      "modelo": "Colaborativo (usuarios similares)",
+      "rmse": 0.7247764468193054,
+      "mae": 0.5881715416908264
+    },
+    {
+      "modelo": "SVD (factores latentes)",
+      "rmse": 0.7212128043174744,
+      "mae": 0.5858476758003235
+    }
+  ],
+  "ranking_uplift": {
+    "metric": "NDCG@10",
+    "bootstrap": {
+      "media": 0.010107353600626524,
+      "ic_bajo": 0.0013915962635557644,
+      "ic_alto": 0.018962547260680186,
+      "p_valor": 0.023,
+      "n": 500
+    },
+    "wilcoxon": {
+      "estadistico": 2834.0,
+      "p_valor": 0.037094246936967674,
+      "n": 120
+    }
+  },
+  "cv_tree": {
+    "folds": [
+      {
+        "fold": 1,
+        "interacciones_validacion": 47682,
+        "accuracy": 0.7071012121974749,
+        "precision": 0.6566424907128958,
+        "recall": 0.4240347269819511,
+        "f1": 0.5153050600402582,
+        "roc_auc": 0.72592336147095
+      },
+      {
+        "fold": 2,
+        "interacciones_validacion": 47682,
+        "accuracy": 0.7080659368315088,
+        "precision": 0.6400782970393932,
+        "recall": 0.4522039757994814,
+        "f1": 0.5299837925445705,
+        "roc_auc": 0.7287296813907322
+      },
+      {
+        "fold": 3,
+        "interacciones_validacion": 47682,
+        "accuracy": 0.7065139885071935,
+        "precision": 0.6442291491154171,
+        "recall": 0.4390285911126421,
+        "f1": 0.5221933897842119,
+        "roc_auc": 0.7259274326145027
+      },
+      {
+        "fold": 4,
+        "interacciones_validacion": 47682,
+        "accuracy": 0.7046055115137788,
+        "precision": 0.6671984047856431,
+        "recall": 0.38373759963300647,
+        "f1": 0.48724016163675415,
+        "roc_auc": 0.7289403970886833
+      },
+      {
+        "fold": 5,
+        "interacciones_validacion": 47681,
+        "accuracy": 0.7008242276797886,
+        "precision": 0.6404226312201773,
+        "recall": 0.4279938500085417,
+        "f1": 0.513090077482336,
+        "roc_auc": 0.7215039354757573
+      }
+    ],
+    "accuracy_mean": 0.705422175345949,
+    "accuracy_std": 0.0028639464937347723,
+    "f1_mean": 0.5135624962976262,
+    "f1_std": 0.0161266573004127,
+    "roc_auc_mean": 0.7262049616081251,
+    "roc_auc_std": 0.003004695696977795,
+    "n_splits": 5
+  },
+  "cv_rating": {
+    "folds": [
+      {
+        "fold": 1,
+        "rmse": 0.7244932055473328,
+        "mae": 0.590201735496521,
+        "n_validacion": 59600
+      },
+      {
+        "fold": 2,
+        "rmse": 0.7238602042198181,
+        "mae": 0.5895553827285767,
+        "n_validacion": 59600
+      },
+      {
+        "fold": 3,
+        "rmse": 0.7219067215919495,
+        "mae": 0.587324321269989,
+        "n_validacion": 59600
+      },
+      {
+        "fold": 4,
+        "rmse": 0.721764326095581,
+        "mae": 0.5877337455749512,
+        "n_validacion": 59600
+      },
+      {
+        "fold": 5,
+        "rmse": 0.7234066128730774,
+        "mae": 0.5888881087303162,
+        "n_validacion": 59599
+      }
+    ],
+    "rmse_mean": 0.7230862140655517,
+    "rmse_std": 0.0012062267080660196,
+    "mae_mean": 0.5887406587600708,
+    "mae_std": 0.0012083198993393864,
+    "n_splits": 5
+  },
+  "eda": {
+    "findings": {
+      "resumen": {
+        "usuarios": 5000,
+        "peliculas": 1200,
+        "interacciones": 297999,
+        "densidad_pct": 4.96665,
+        "rating_medio": 3.2927929288353317,
+        "rating_std": 0.7325195660008841,
+        "completion_media": 0.31093476488176136,
+        "minutos_medios": 32.44492632525613,
+        "fecha_inicio": "2024-06-15",
+        "fecha_fin": "2026-12-01",
+        "generos": 12
+      },
+      "genero_mejor_valorado": {
+        "genero": "Drama",
+        "rating_medio": 3.3624265329980942
+      },
+      "correlaciones": {
+        "rating_completion": 0.5652573981512894,
+        "rating_minutos": 0.5433272225125102,
+        "popularidad_rating": 0.09866401643286184,
+        "calidad_rating": 0.2517260960654231
+      },
+      "concentracion": {
+        "gini_actividad": 0.1694065839147112,
+        "top_10_pct_consumo": 0.15980926110490304
+      },
+      "segmentos": {
+        "ari": 0.5315610345276163,
+        "silhouette": 0.10829782485961914,
+        "n_clusters": 12
+      }
+    },
+    "figures": {
+      "ratings": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\01_distribucion_ratings.png",
+      "genres": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\02_rating_por_genero.png",
+      "correlations": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\03_correlaciones.png",
+      "activity": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\04_actividad_usuarios.png",
+      "cooccurrence": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\05_coocurrencia_generos.png",
+      "trend": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\06_tendencia_mensual.png",
+      "segments": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\07_segmentos.png"
+    },
+    "genre_stats": [
+      {
+        "genero": "Terror",
+        "mean": 3.17565244569464,
+        "count": 31995
+      },
+      {
+        "genero": "Animacion",
+        "mean": 3.2084471527631857,
+        "count": 28554
+      },
+      {
+        "genero": "Fantasia",
+        "mean": 3.210144366106247,
+        "count": 38721
+      },
+      {
+        "genero": "Romance",
+        "mean": 3.2408264833663085,
+        "count": 49027
+      },
+      {
+        "genero": "Ciencia Ficcion",
+        "mean": 3.2458159455304196,
+        "count": 45530
+      },
+      {
+        "genero": "Crimen",
+        "mean": 3.2548554526174795,
+        "count": 35836
+      },
+      {
+        "genero": "Documental",
+        "mean": 3.2715851851851854,
+        "count": 16875
+      },
+      {
+        "genero": "Accion",
+        "mean": 3.2832571103001187,
+        "count": 64941
+      },
+      {
+        "genero": "Comedia",
+        "mean": 3.289370889852158,
+        "count": 60673
+      },
+      {
+        "genero": "Thriller",
+        "mean": 3.292933310604769,
+        "count": 52797
+      },
+      {
+        "genero": "Aventura",
+        "mean": 3.3205553085721213,
+        "count": 49486
+      },
+      {
+        "genero": "Drama",
+        "mean": 3.3624265329980942,
+        "count": 62443
+      }
+    ]
+  },
+  "ab": {
+    "n_usuarios": 400,
+    "comparison": {
+      "satisfaccion": {
+        "actual_medio": 2.8458845391869545,
+        "nuevo_medio": 3.536819513440132,
+        "uplift_absoluto": 0.6909349742531776,
+        "uplift_pct": 24.27839094451007,
+        "bootstrap": {
+          "media": 0.6909349742531776,
+          "ic_bajo": 0.6516978849768639,
+          "ic_alto": 0.728501227915287,
+          "p_valor": 0.0,
+          "n": 400
+        },
+        "wilcoxon": {
+          "estadistico": 894.0,
+          "p_valor": 2.0979238929266775e-64,
+          "n": 400
+        }
+      },
+      "minutos": {
+        "actual_medio": 451.6493861575425,
+        "nuevo_medio": 675.5300376163609,
+        "uplift_absoluto": 223.88065145881848,
+        "uplift_pct": 49.56956841312419,
+        "bootstrap": {
+          "media": 223.88065145881848,
+          "ic_bajo": 211.73191428638484,
+          "ic_alto": 235.0838338040034,
+          "p_valor": 0.0,
+          "n": 400
+        },
+        "wilcoxon": {
+          "estadistico": 802.0,
+          "p_valor": 1.0661511870253416e-64,
+          "n": 400
+        }
+      },
+      "finalizacion": {
+        "actual_medio": 0.432225394397974,
+        "nuevo_medio": 0.640292301028967,
+        "uplift_absoluto": 0.2080669066309929,
+        "uplift_pct": 48.138519700074376,
+        "bootstrap": {
+          "media": 0.2080669066309929,
+          "ic_bajo": 0.19669829887151719,
+          "ic_alto": 0.21863160596694797,
+          "p_valor": 0.0,
+          "n": 400
+        },
+        "wilcoxon": {
+          "estadistico": 711.0,
+          "p_valor": 5.449667399227775e-65,
+          "n": 400
+        }
+      },
+      "rating_esperado": {
+        "actual_medio": 2.661126928627491,
+        "nuevo_medio": 3.7014613965153695,
+        "uplift_absoluto": 1.0403344678878783,
+        "uplift_pct": 39.09375598346388,
+        "bootstrap": {
+          "media": 1.0403344678878783,
+          "ic_bajo": 0.9834914343208074,
+          "ic_alto": 1.09315796392411,
+          "p_valor": 0.0,
+          "n": 400
+        },
+        "wilcoxon": {
+          "estadistico": 711.0,
+          "p_valor": 5.449667399227775e-65,
+          "n": 400
+        }
+      }
+    },
+    "survey_summary": [
+      {
+        "sistema": "Sistema actual",
+        "csat_1_5": 2.8375,
+        "nps_0_10": 4.5775,
+        "sus_0_100": 46.02211702723545
+      },
+      {
+        "sistema": "Sistema nuevo",
+        "csat_1_5": 3.5575,
+        "nps_0_10": 6.3775,
+        "sus_0_100": 63.283513870004974
+      }
+    ]
+  },
+  "tree_info": {
+    "training_rows": 35833,
+    "positive_rate": 0.3686824993720872,
+    "max_depth_param": 7,
+    "learned_depth": 6,
+    "leaves": 17,
+    "importance": {
+      "afinidad_genero": 0.6309982549409888,
+      "coincidencia_generos_top": 0.09852859447718605,
+      "rating_medio_pelicula": 0.25209537939521665,
+      "log_ratings_pelicula": 0.0,
+      "popularidad_pelicula": 0.0,
+      "distancia_anio": 0.0,
+      "distancia_duracion": 0.0,
+      "afinidad_director": 0.0,
+      "rating_medio_usuario": 0.01837777118660849,
+      "log_ratings_usuario": 0.0
+    }
+  },
+  "recursive_example": {
+    "user_id": 26,
+    "tree_text": "└── Usuario 26 (1.000)\n    ├── Drama (0.676)\n    │   └── 2020s (0.841)\n    │       ├── Película 0365 (0.841)\n    │       ├── Película 0308 (0.651)\n    │       ├── Película 0653 (0.614)\n    │       └── Película 0448 (0.598)\n    ├── Animacion (0.472)\n    │   ├── 2020s (0.540)\n    │   │   ├── Película 1113 (0.540)\n    │   │   ├── Película 0659 (0.460)\n    │   │   └── Película 0751 (0.432)\n    │   └── 2010s (0.457)\n    │       └── Película 0274 (0.457)\n    ├── Otros generos (0.383)\n    │   ├── 2020s (0.369)\n    │   │   ├── Película 0970 (0.369)\n    │   │   ├── Película 1160 (0.362)\n    │   │   └── Película 0214 (0.356)\n    │   └── 2010s (0.446)\n    │       └── Película 0094 (0.446)\n    └── Documental (0.349)\n        └── 2020s (0.349)\n            ├── Película 0066 (0.349)\n            └── Película 0706 (0.348)\n",
+    "nodes": 25,
+    "depth": 4,
+    "top": [
+      {
+        "title": "Película 0365",
+        "score": 0.8405
+      },
+      {
+        "title": "Película 0308",
+        "score": 0.6511
+      },
+      {
+        "title": "Película 0653",
+        "score": 0.6142
+      },
+      {
+        "title": "Película 0448",
+        "score": 0.5979
+      },
+      {
+        "title": "Película 1113",
+        "score": 0.5401
+      }
+    ],
+    "explanation": [
+      "usuario: Usuario 26",
+      "genero: Drama",
+      "decada: 2020s",
+      "pelicula: Película 0365"
+    ]
+  },
+  "example_recommendations": [
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 13,
+      "orden": 1,
+      "pelicula": "Película 0013",
+      "generos": "Animacion|Drama|Thriller",
+      "anio": 2014,
+      "score": 0.7233,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 1113,
+      "orden": 2,
+      "pelicula": "Película 1113",
+      "generos": "Animacion|Drama",
+      "anio": 2024,
+      "score": 0.7149,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 58,
+      "orden": 3,
+      "pelicula": "Película 0058",
+      "generos": "Animacion|Documental",
+      "anio": 1996,
+      "score": 0.6742,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 1005,
+      "orden": 4,
+      "pelicula": "Película 1005",
+      "generos": "Drama",
+      "anio": 2014,
+      "score": 0.6673,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 66,
+      "orden": 5,
+      "pelicula": "Película 0066",
+      "generos": "Documental",
+      "anio": 2020,
+      "score": 0.6532,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 649,
+      "orden": 6,
+      "pelicula": "Película 0649",
+      "generos": "Drama",
+      "anio": 2009,
+      "score": 0.6476,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 974,
+      "orden": 7,
+      "pelicula": "Película 0974",
+      "generos": "Crimen|Documental|Thriller",
+      "anio": 2010,
+      "score": 0.6448,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 895,
+      "orden": 8,
+      "pelicula": "Película 0895",
+      "generos": "Drama|Fantasia",
+      "anio": 1994,
+      "score": 0.642,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 425,
+      "orden": 9,
+      "pelicula": "Película 0425",
+      "generos": "Drama",
+      "anio": 2013,
+      "score": 0.6392,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Actual (popularidad + genero)",
+      "movie_id": 448,
+      "orden": 10,
+      "pelicula": "Película 0448",
+      "generos": "Comedia|Drama",
+      "anio": 2025,
+      "score": 0.6265,
+      "explicacion": ""
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 365,
+      "orden": 1,
+      "pelicula": "Película 0365",
+      "generos": "Drama",
+      "anio": 2023,
+      "score": 0.8405,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 0365"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 308,
+      "orden": 2,
+      "pelicula": "Película 0308",
+      "generos": "Drama",
+      "anio": 2025,
+      "score": 0.6511,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 0308"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 653,
+      "orden": 3,
+      "pelicula": "Película 0653",
+      "generos": "Drama",
+      "anio": 2020,
+      "score": 0.6142,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 0653"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 448,
+      "orden": 4,
+      "pelicula": "Película 0448",
+      "generos": "Comedia|Drama",
+      "anio": 2025,
+      "score": 0.5979,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 0448"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 578,
+      "orden": 5,
+      "pelicula": "Película 0578",
+      "generos": "Drama",
+      "anio": 2024,
+      "score": 0.583,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 0578"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 351,
+      "orden": 6,
+      "pelicula": "Película 0351",
+      "generos": "Drama",
+      "anio": 2024,
+      "score": 0.5739,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 0351"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 368,
+      "orden": 7,
+      "pelicula": "Película 0368",
+      "generos": "Drama",
+      "anio": 2025,
+      "score": 0.5587,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 0368"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 1113,
+      "orden": 8,
+      "pelicula": "Película 1113",
+      "generos": "Animacion|Drama",
+      "anio": 2024,
+      "score": 0.5401,
+      "explicacion": "Usuario 26 > Drama > 2020s > Película 1113"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 659,
+      "orden": 9,
+      "pelicula": "Película 0659",
+      "generos": "Animacion|Drama",
+      "anio": 2024,
+      "score": 0.4595,
+      "explicacion": "Usuario 26 > Animacion > 2020s > Película 0659"
+    },
+    {
+      "sistema": "Hibrido (contenido + colaborativo + arbol)",
+      "movie_id": 274,
+      "orden": 10,
+      "pelicula": "Película 0274",
+      "generos": "Animacion|Drama",
+      "anio": 2016,
+      "score": 0.4568,
+      "explicacion": "Usuario 26 > Animacion > 2010s > Película 0274"
+    }
+  ],
+  "figures": {
+    "models": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\08_comparacion_modelos.png",
+    "tree": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\09_arbol_decision.png",
+    "importance": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\10_importancia_variables.png",
+    "ab": "C:\\Users\\MIRLE\\OneDrive\\Documents\\Proyecto predeterminado\\reports\\figures\\11_comparacion_ab.png"
+  }
+}

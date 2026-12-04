@@ -1,0 +1,832 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamFlix Lab · Sistema de recomendación personalizado</title>
+  <meta name="description" content="Propuesta de solución y prototipo funcional de un sistema de recomendación híbrido para StreamFlix: datos, EDA, modelos, árboles de decisión, recursividad, A/B, arquitectura y costos.">
+  <meta name="theme-color" content="#08080b">
+  <meta property="og:title" content="StreamFlix Lab · Recomendaciones que convierten catálogo en descubrimiento">
+  <meta property="og:description" content="Prototipo funcional con 5.000 usuarios, 1.200 películas y +50,1% de NDCG@10 frente al sistema actual.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/08_comparacion_modelos.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e50914'/%3E%3Cpath d='M18 17h28v7H27v7h16v7H27v9h-9z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="propuesta.css">
+</head>
+<body>
+  <a class="skip-link" href="#resumen">Saltar al contenido</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">STREAMFLIX <b>LAB</b></span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Secciones de la propuesta">
+        <a href="#resumen">Resumen</a>
+        <a href="#datos">Datos</a>
+        <a href="#eda">EDA</a>
+        <a href="#modelos">Modelos</a>
+        <a href="#arbol">Árbol</a>
+        <a href="#recursividad">Recursividad</a>
+        <a href="#ab">A/B</a>
+        <a href="#casos">Casos</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#costos">Costos</a>
+        <a class="nav-cta" href="index.html">Abrir app <span aria-hidden="true">↗</span></a>
+      </nav>
+
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <!-- ============================================================ HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="pulse"></span> Caso práctico · Sistema de recomendación</p>
+          <h1 id="hero-title">Convertir el catálogo en <span class="accent">descubrimiento</span> personal.</h1>
+          <p class="hero-lead">
+            Propuesta de solución para StreamFlix: un recomendador híbrido que combina usuarios similares,
+            características de las películas, factores latentes, árboles de decisión y recursividad para
+            recomendar mejor y explicar por qué.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="index.html">Probar la app interactiva</a>
+            <a class="btn btn-ghost" href="informe.html" target="_blank" rel="noopener">Ver informe técnico <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="hero-note">Prototipo funcional en Python · Datos sintéticos reproducibles · A/B simulado declarado</p>
+        </div>
+
+        <aside class="hero-card reveal" aria-label="Resultado principal del prototipo">
+          <div class="hero-card-head">
+            <span>Resultado del prototipo</span>
+            <span class="live"><span></span> demo</span>
+          </div>
+          <div class="hero-big">
+            <strong>+50,1%</strong>
+            <span>NDCG@10 frente al sistema actual</span>
+          </div>
+          <div class="hero-bars">
+            <div class="bar-row">
+              <span>Híbrido</span>
+              <div class="bar"><i style="--w:100%"></i></div>
+              <b>0,0303</b>
+            </div>
+            <div class="bar-row">
+              <span>Actual</span>
+              <div class="bar"><i style="--w:66.6%"></i></div>
+              <b>0,0202</b>
+            </div>
+          </div>
+          <div class="hero-mini">
+            <div><strong>2,85 → 3,54</strong><span>Satisfacción / 5</span></div>
+            <div><strong>452 → 676</strong><span>Minutos / sesión</span></div>
+          </div>
+          <p class="hero-disclaimer">Simulación contrafactual sobre datos ficticios. No es un resultado de producción.</p>
+        </aside>
+      </div>
+
+      <div class="wrap stats reveal" aria-label="Cifras del dataset">
+        <div><strong>5.000</strong><span>usuarios</span></div>
+        <div><strong>1.200</strong><span>películas</span></div>
+        <div><strong>297.999</strong><span>interacciones</span></div>
+        <div><strong>6</strong><span>modelos comparados</span></div>
+        <div><strong>11</strong><span>puntos cubiertos</span></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= RESUME -->
+    <section class="section" id="resumen">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">01 · Resumen ejecutivo</span>
+          <h2>El problema no es el catálogo. Es cómo se descubre.</h2>
+          <p class="section-lead">
+            Con más de 15 millones de suscriptores, ordenar por popularidad y género deja el mismo catálogo
+            frente a todos. El sistema propuesto aprende del historial individual, prioriza relevancia y
+            devuelve una explicación comprensible para cada recomendación.
+          </p>
+        </header>
+
+        <div class="split">
+          <div class="prose reveal">
+            <p>
+              El prototipo demuestra factibilidad técnica y metodológica: genera datos reproducibles, descubre
+              patrones reales, entrena seis modelos, los valida sin fuga de información y compara el resultado
+              con el sistema actual en un experimento A/B simulado.
+            </p>
+            <p>
+              La arquitectura final tiene tres capas: <strong>generación de candidatos</strong> con contenido,
+              usuarios similares y SVD; <strong>re-ranking</strong> con un árbol CART; y
+              <strong>selección recursiva</strong> sobre un árbol usuario → género → década → película.
+            </p>
+            <p class="muted">
+              Todo el pipeline se ejecuta con un comando y produce un informe HTML autocontenido con las
+              evidencias. Los datos son ficticios y las cifras de negocio son una simulación declarada.
+            </p>
+          </div>
+
+          <aside class="panel reveal">
+            <h3>Objetivos cubiertos</h3>
+            <ul class="check-list">
+              <li>Describir y generar los datos necesarios.</li>
+              <li>Identificar patrones y correlaciones de consumo.</li>
+              <li>Analizar preferencias con IA no supervisada.</li>
+              <li>Recomendar con usuarios similares y con el contenido.</li>
+              <li>Decidir con árboles CART interpretables.</li>
+              <li>Estructurar y explicar con funciones recursivas.</li>
+              <li>Validar con cross-validation y comparar con A/B.</li>
+            </ul>
+          </aside>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">◎</span>
+            <h3>Señales complementarias</h3>
+            <p>Contenido, comportamiento de usuarios parecidos y factores latentes se normalizan y combinan para reducir el sesgo de una sola fuente.</p>
+          </article>
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">⌁</span>
+            <h3>Decisión interpretable</h3>
+            <p>El árbol CART puntúa 150 candidatos con 10 variables y permite entender qué pesa: afinidad de género, calidad y popularidad.</p>
+          </article>
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true">↳</span>
+            <h3>Explicación recursiva</h3>
+            <p>Cada recomendación devuelve su camino en el árbol, por ejemplo: Usuario 42 → Documental → 2010s → Película 0461.</p>
+          </article>
+        </div>
+
+        <div class="callout reveal">
+          <strong>Alcance y honestidad:</strong> los datos son ficticios y el A/B es una simulación contrafactual
+          con supuestos explícitos. Los resultados demuestran metodología y dirección del efecto; no sustituyen
+          una prueba real en producción ni un pronóstico financiero.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ DATA -->
+    <section class="section alt" id="datos">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">02 · Datos disponibles</span>
+          <h2>Datos suficientes para aprender sin inventar el resultado.</h2>
+          <p class="section-lead">
+            Un dataset sintético reproducible imita la estructura de un sistema real. El generador conserva los
+            gustos latentes en un archivo aparte que nunca se usa para entrenar: solo valida el EDA y alimenta
+            la simulación A/B.
+          </p>
+        </header>
+
+        <div class="grid-4">
+          <div class="stat-card reveal"><strong>5.000</strong><span>usuarios</span><small>país, plan, alta, edad y actividad</small></div>
+          <div class="stat-card reveal"><strong>1.200</strong><span>películas</span><small>12 géneros, año, director, duración e idioma</small></div>
+          <div class="stat-card reveal"><strong>297.999</strong><span>interacciones</span><small>rating 1-5, % visto, minutos y dispositivo</small></div>
+          <div class="stat-card reveal"><strong>4,97%</strong><span>densidad</span><small>matriz usuario-película dispersa</small></div>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <caption>Diccionario de datos del prototipo</caption>
+            <thead>
+              <tr><th>Tabla</th><th>Campos principales</th><th>Tipo</th><th>Uso</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>users</code></td><td>user_id, country, plan, signup_date, age, activity_level</td><td>Entero, texto, fecha</td><td>Segmentación y cold-start</td></tr>
+              <tr><td><code>movies</code></td><td>movie_id, title, year, genres, director, main_cast, duration_min, language, maturity</td><td>Texto, numérico, categórico</td><td>Características de contenido</td></tr>
+              <tr><td><code>interactions</code></td><td>user_id, movie_id, timestamp, rating, completion_pct, minutes_watched, device</td><td>Numérico, temporal, categórico</td><td>Entrenamiento y evaluación</td></tr>
+              <tr><td><code>surveys</code></td><td>p1…p5 Likert, csat_1_5, nps_0_10, sus_0_100</td><td>Ordinal y numérico</td><td>Medición de satisfacción</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="split compact">
+          <div class="panel reveal">
+            <h3>Qué queda fuera del entrenamiento</h3>
+            <p>La calidad y la popularidad latentes existen en el catálogo para reproducir el mundo, pero los modelos solo usan estadísticas observadas: rating medio, número de ratings y comportamiento del usuario.</p>
+          </div>
+          <div class="panel reveal">
+            <h3>Validación externa opcional</h3>
+            <p>El loader de <strong>MovieLens ml-latest-small</strong> adapta títulos, año, géneros y ratings al mismo esquema. Permite contrastar el pipeline con datos reales sin cambiar el código de los modelos.</p>
+          </div>
+        </div>
+
+        <p class="source-note reveal">Volumen de demostración: 5.000 × 1.200 × ~298.000 interacciones. En producción se mantiene el esquema y cambia la escala: ~3.000M de interacciones y 100 TB históricos.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================= EDA -->
+    <section class="section" id="eda">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">03 · Patrones y correlaciones</span>
+          <h2>El consumo no es aleatorio. Hay nichos, cola larga y señales explotables.</h2>
+          <p class="section-lead">
+            El EDA confirma que el historial contiene información suficiente para personalizar. Los hallazgos no
+            se inventaron: se contrastan con los factores latentes que el generador guardó aparte.
+          </p>
+        </header>
+
+        <div class="grid-4">
+          <div class="stat-card reveal"><strong>0,17</strong><span>Gini de actividad</span><small>el 10% más activo concentra el 16% del consumo</small></div>
+          <div class="stat-card reveal"><strong>r = 0,57</strong><span>rating ↔ finalización</span><small>quien disfruta, termina la película</small></div>
+          <div class="stat-card reveal"><strong>3,36</strong><span>Drama · mejor valorado</span><small>hay diferencias estables por género</small></div>
+          <div class="stat-card reveal"><strong>ARI 0,53</strong><span>segmentos recuperados</span><small>KMeans encuentra 12 clusters con señal observada</small></div>
+        </div>
+
+        <div class="insight-row reveal">
+          <div><span class="tag">Cola larga</span><p>Una minoría muy activa concentra consumo; el catálogo largo necesita recomendación para no quedar invisible.</p></div>
+          <div><span class="tag">Coherencia</span><p>Rating, finalización y minutos vistos correlacionan: la satisfacción y el consumo apuntan en la misma dirección.</p></div>
+          <div><span class="tag">Nichos</span><p>Los géneros tienen valoraciones distintas; ordenar por popularidad global borra esas diferencias.</p></div>
+          <div><span class="tag">Aprendizaje</span><p>KMeans sobre la afinidad observada recupera los 12 segmentos latentes con ARI 0,53 y silueta 0,11.</p></div>
+        </div>
+
+        <div class="gallery">
+          <figure class="reveal wide">
+            <img src="assets/01_distribucion_ratings.png" alt="Distribución de ratings y porcentaje de película vista" loading="lazy">
+            <figcaption>Distribución de ratings y porcentaje de finalización.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <img src="assets/02_rating_por_genero.png" alt="Rating medio por género" loading="lazy">
+            <figcaption>Rating medio por género: los nichos mejor valorados son una señal de personalización.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <img src="assets/03_correlaciones.png" alt="Matriz de correlaciones entre rating, finalización, minutos y atributos" loading="lazy">
+            <figcaption>Correlaciones entre rating, finalización, tiempo visto y atributos de la película.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <img src="assets/04_actividad_usuarios.png" alt="Cola larga de actividad y concentración del consumo" loading="lazy">
+            <figcaption>Cola larga de actividad y concentración del consumo (Gini).</figcaption>
+          </figure>
+          <figure class="reveal">
+            <img src="assets/05_coocurrencia_generos.png" alt="Co-ocurrencia de géneros en el catálogo" loading="lazy">
+            <figcaption>Co-ocurrencia de géneros en el catálogo.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <img src="assets/06_tendencia_mensual.png" alt="Evolución mensual del consumo y la satisfacción" loading="lazy">
+            <figcaption>Evolución mensual del consumo y de la satisfacción.</figcaption>
+          </figure>
+          <figure class="reveal wide">
+            <img src="assets/07_segmentos.png" alt="Clusters descubiertos por IA frente a segmentos latentes reales" loading="lazy">
+            <figcaption>Clusters descubiertos por IA frente a los segmentos latentes reales.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== MODELS -->
+    <section class="section alt" id="modelos">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">04 · Preferencias, IA y rendimiento</span>
+          <h2>Seis modelos, una misma partición temporal y una decisión medible.</h2>
+          <p class="section-lead">
+            Cada modelo aporta una señal distinta. El híbrido no reemplaza a los demás: los combina, reordena y
+            selecciona. La comparación usa NDCG@10, recall, cobertura y diversidad, no solo precisión.
+          </p>
+        </header>
+
+        <div class="model-grid">
+          <article class="model-card reveal"><span class="model-num">01</span><h3>Actual</h3><p>Popularidad global + género más visto. Es la línea base del sistema vigente.</p><b>NDCG 0,0202</b></article>
+          <article class="model-card reveal"><span class="model-num">02</span><h3>Contenido</h3><p>TF-IDF de género, década e idioma + similitud coseno con el perfil del usuario.</p><b>NDCG 0,0170</b></article>
+          <article class="model-card reveal"><span class="model-num">03</span><h3>Usuarios similares</h3><p>KNN usuario-usuario sobre ratings centrados, con 40 vecinos ponderados.</p><b>NDCG 0,0270</b></article>
+          <article class="model-card reveal"><span class="model-num">04</span><h3>SVD</h3><p>Factorización de matrices para capturar gustos latentes y predecir ratings.</p><b>NDCG 0,0243</b></article>
+          <article class="model-card reveal"><span class="model-num">05</span><h3>Árbol CART</h3><p>Clasifica si una película gustará (rating ≥ 4) con 10 variables del par.</p><b>NDCG 0,0236</b></article>
+          <article class="model-card featured reveal"><span class="model-num">06</span><h3>Híbrido</h3><p>Contenido + colaborativo + SVD, reordenado por el árbol y seleccionado recursivamente.</p><b>NDCG 0,0303</b></article>
+        </div>
+
+        <div class="chart-panel reveal">
+          <div class="chart-head">
+            <h3>NDCG@10 por modelo</h3>
+            <p>Más alto es mejor. El híbrido lidera y mejora un 50,1% al sistema actual.</p>
+          </div>
+          <div class="rank-bars">
+            <div class="rank-row"><span>Híbrido</span><div class="bar"><i style="--w:100%"></i></div><b>0,0303</b></div>
+            <div class="rank-row"><span>KNN usuarios</span><div class="bar"><i style="--w:89.1%"></i></div><b>0,0270</b></div>
+            <div class="rank-row"><span>SVD</span><div class="bar"><i style="--w:80.2%"></i></div><b>0,0243</b></div>
+            <div class="rank-row"><span>Árbol CART</span><div class="bar"><i style="--w:77.9%"></i></div><b>0,0236</b></div>
+            <div class="rank-row"><span>Actual</span><div class="bar"><i style="--w:66.6%"></i></div><b>0,0202</b></div>
+            <div class="rank-row"><span>Contenido</span><div class="bar"><i style="--w:56.2%"></i></div><b>0,0170</b></div>
+          </div>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <caption>Comparación completa sobre el conjunto de test temporal</caption>
+            <thead>
+              <tr><th>Modelo</th><th>Precision@5</th><th>Recall@10</th><th>NDCG@10</th><th>Hit rate@10</th><th>Cobertura</th><th>Diversidad</th><th>ms/usuario*</th></tr>
+            </thead>
+            <tbody>
+              <tr class="highlight"><td>Híbrido</td><td>0,0180</td><td>0,0379</td><td><strong>0,0303</strong></td><td>15,2%</td><td>45,9%</td><td>0,66</td><td>21,8</td></tr>
+              <tr><td>KNN usuarios</td><td>0,0148</td><td>0,0336</td><td>0,0270</td><td>13,4%</td><td>61,6%</td><td>0,70</td><td>8,6</td></tr>
+              <tr><td>SVD</td><td>0,0180</td><td>0,0338</td><td>0,0243</td><td>14,2%</td><td>22,8%</td><td>0,73</td><td>4,4</td></tr>
+              <tr><td>Árbol CART</td><td>0,0128</td><td>0,0356</td><td>0,0236</td><td>13,0%</td><td>44,8%</td><td>0,50</td><td>7,7</td></tr>
+              <tr><td>Actual</td><td>0,0124</td><td>0,0276</td><td>0,0202</td><td>11,8%</td><td>18,4%</td><td>0,70</td><td>2,0</td></tr>
+              <tr><td>Contenido</td><td>0,0112</td><td>0,0248</td><td>0,0170</td><td>9,8%</td><td>67,8%</td><td>0,50</td><td>1,9</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">* Tiempo end-to-end por usuario, incluyendo generación y explicación. El scoring puro del híbrido es ~3,75 ms.</p>
+        </div>
+
+        <div class="grid-4 cv-grid">
+          <div class="stat-card reveal"><strong>0,705</strong><span>accuracy del árbol</span><small>± 0,003 · 5-fold KFold</small></div>
+          <div class="stat-card reveal"><strong>0,514</strong><span>F1 del árbol</span><small>± 0,016 · gusta / no gusta</small></div>
+          <div class="stat-card reveal"><strong>0,726</strong><span>ROC-AUC del árbol</span><small>± 0,003 · capacidad de discriminación</small></div>
+          <div class="stat-card reveal"><strong>0,723</strong><span>RMSE de SVD</span><small>± 0,001 · predicción de ratings</small></div>
+        </div>
+
+        <div class="split compact">
+          <div class="panel reveal">
+            <h3>Predicción de ratings</h3>
+            <div class="mini-table">
+              <div class="mini-row head"><span>Modelo</span><span>RMSE</span><span>MAE</span></div>
+              <div class="mini-row"><span>Media global</span><span>0,728</span><span>0,605</span></div>
+              <div class="mini-row"><span>KNN usuarios</span><span>0,725</span><span>0,588</span></div>
+              <div class="mini-row"><span>SVD</span><span><strong>0,721</strong></span><span><strong>0,586</strong></span></div>
+            </div>
+          </div>
+          <div class="panel reveal">
+            <h3>Por qué gana el híbrido</h3>
+            <p>El contenido aporta descubrimiento y cobertura; KNN aporta correlación entre usuarios; SVD captura gustos latentes; el árbol reordena con interpretabilidad. La mezcla evita depender de una sola señal y mejora el ranking sin perder explicabilidad.</p>
+            <p class="muted">Significancia del uplift: Δ NDCG = 0,0101; IC 95% [0,0014; 0,0190]; bootstrap p = 0,023; Wilcoxon p = 0,037.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== TREE -->
+    <section class="section" id="arbol">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">05 · Árboles de decisión</span>
+          <h2>¿Qué película gustará? Un CART que decide y se deja auditar.</h2>
+          <p class="section-lead">
+            El árbol clasifica si una película gustará (rating ≥ 4) a partir de 10 características del par
+            usuario-película. Se entrena sin fuga: las features usan el 85% inicial del train y las etiquetas el
+            15% final.
+          </p>
+        </header>
+
+        <div class="grid-4">
+          <div class="stat-card reveal"><strong>35.833</strong><span>pares de entrenamiento</span><small>usuario × película</small></div>
+          <div class="stat-card reveal"><strong>36,9%</strong><span>tasa de positivos</span><small>rating ≥ 4</small></div>
+          <div class="stat-card reveal"><strong>6</strong><span>niveles aprendidos</span><small>límite configurado: 7</small></div>
+          <div class="stat-card reveal"><strong>17</strong><span>hojas</span><small>poda con ccp_alpha = 0,0005</small></div>
+        </div>
+
+        <div class="split">
+          <figure class="figure-card reveal">
+            <img src="assets/09_arbol_decision.png" alt="Primeros niveles del árbol de decisión entrenado" loading="lazy">
+            <figcaption>Primeros tres niveles del árbol. Cada división es una regla interpretable.</figcaption>
+          </figure>
+          <figure class="figure-card reveal">
+            <img src="assets/10_importancia_variables.png" alt="Importancia relativa de las variables del árbol" loading="lazy">
+            <figcaption>Importancia de variables: la afinidad de género domina, seguida por la calidad media de la película.</figcaption>
+          </figure>
+        </div>
+
+        <div class="chart-panel reveal">
+          <div class="chart-head">
+            <h3>Qué mira el árbol</h3>
+            <p>Importancia relativa de las 10 variables del par usuario-película.</p>
+          </div>
+          <div class="rank-bars">
+            <div class="rank-row"><span>Afinidad de género</span><div class="bar"><i style="--w:100%"></i></div><b>63,1%</b></div>
+            <div class="rank-row"><span>Rating medio de la película</span><div class="bar"><i style="--w:39.9%"></i></div><b>25,2%</b></div>
+            <div class="rank-row"><span>Coincidencia géneros top</span><div class="bar"><i style="--w:15.6%"></i></div><b>9,9%</b></div>
+            <div class="rank-row"><span>Rating medio del usuario</span><div class="bar"><i style="--w:2.9%"></i></div><b>1,8%</b></div>
+            <div class="rank-row"><span>Popularidad, año, duración, director</span><div class="bar"><i style="--w:0.4%"></i></div><b>≈0%</b></div>
+          </div>
+        </div>
+
+        <div class="callout reveal">
+          <strong>Uso en producción:</strong> el árbol no genera todos los candidatos; reordena los 150 mejores
+          del híbrido. Así conserva interpretabilidad sin sacrificar cobertura. La validación cruzada se hace con
+          KFold sobre interacciones: cada fold deja fuera la etiqueta del par evaluado, evitando fuga.
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== RECURSION -->
+    <section class="section alt" id="recursividad">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">06 · Funciones recursivas</span>
+          <h2>Una estructura que se recorre, se poda y se explica recursivamente.</h2>
+          <p class="section-lead">
+            La recomendación se organiza como un árbol <strong>usuario → género → década → película</strong>. La
+            recursividad no es decorativa: construye, poda, recorre, combina y explica la estructura.
+          </p>
+        </header>
+
+        <div class="split">
+          <div class="code-card reveal">
+            <div class="code-head"><span>streamflix/ranking/recursive.py</span><span class="code-dots">● ● ●</span></div>
+            <pre><code><span class="c-key">def</span> <span class="c-fn">prune_tree</span>(node, min_score=<span class="c-num">0.0</span>, max_depth=<span class="c-key">None</span>, depth=<span class="c-num">0</span>):
+    <span class="c-com"># Poda recursiva por puntaje y profundidad.</span>
+    <span class="c-key">if</span> max_depth <span class="c-key">is not</span> <span class="c-key">None</span> <span class="c-key">and</span> depth >= max_depth \
+            <span class="c-key">and</span> node.kind != <span class="c-str">"pelicula"</span>:
+        <span class="c-key">return</span> <span class="c-key">None</span>
+    <span class="c-key">if</span> node.kind == <span class="c-str">"pelicula"</span>:
+        <span class="c-key">return</span> node <span class="c-key">if</span> node.score >= min_score <span class="c-key">else</span> <span class="c-key">None</span>
+
+    kept = []
+    <span class="c-key">for</span> child <span class="c-key">in</span> node.children:
+        pruned = prune_tree(child, min_score, max_depth, depth + <span class="c-num">1</span>)
+        <span class="c-key">if</span> pruned <span class="c-key">is not</span> <span class="c-key">None</span>:
+            kept.append(pruned)
+
+    <span class="c-key">if not</span> kept:
+        <span class="c-key">return</span> <span class="c-key">None</span>
+    node.children = kept
+    <span class="c-key">return</span> node</code></pre>
+            <p class="code-note">Fragmento real del prototipo. Cada llamada desciende un nivel y devuelve el subárbol podado.</p>
+          </div>
+
+          <div class="reveal">
+            <h3>Las funciones del módulo</h3>
+            <div class="mini-table">
+              <div class="mini-row head"><span>Función</span><span>Propósito</span></div>
+              <div class="mini-row"><span><code>build_recommendation_tree</code></span><span>Construye ramas de gusto y candidatos.</span></div>
+              <div class="mini-row"><span><code>prune_tree</code></span><span>Elimina ramas por score y profundidad.</span></div>
+              <div class="mini-row"><span><code>flatten_recursive</code></span><span>Extrae las hojas (películas).</span></div>
+              <div class="mini-row"><span><code>top_k_recursive</code></span><span>Top-k con divide y vencerás.</span></div>
+              <div class="mini-row"><span><code>explain_recursive</code></span><span>Devuelve el camino de explicación.</span></div>
+              <div class="mini-row"><span><code>count_nodes</code></span><span>Cuenta nodos recursivamente.</span></div>
+              <div class="mini-row"><span><code>tree_to_text</code></span><span>Representación ASCII del árbol.</span></div>
+            </div>
+            <p class="muted">Las pruebas cubren poda, duplicados, profundidad y caminos inexistentes.</p>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="tree-card reveal">
+            <div class="tree-head">Árbol generado para el usuario 42</div>
+            <pre class="ascii-tree">Usuario 42
+└── Documental (0.840)
+    └── 2010s (0.840)
+        ├── Película 0461 (0.892)
+        ├── Película 0836 (0.775)
+        └── Película 0969 (0.719)</pre>
+          </div>
+          <div class="panel reveal">
+            <h3>Explicación de una recomendación</h3>
+            <p class="path">Usuario 42 <span>→</span> Documental <span>→</span> 2010s <span>→</span> Película 0461</p>
+            <p>El camino no se reconstruye a posteriori: se obtiene recorriendo el mismo árbol que seleccionó la película. Eso hace que la explicación sea consistente con la decisión.</p>
+            <p class="muted">En el ejemplo, el top-5 se concentra en documentales de la década de 2010, coherente con la afinidad del usuario.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== AB -->
+    <section class="section" id="ab">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">07 · Comparación con el sistema actual</span>
+          <h2>Más satisfacción y más tiempo de visualización. Medido, no prometido.</h2>
+          <p class="section-lead">
+            Se simulan 400 usuarios y una sesión de recomendación por usuario con cada sistema. La relevancia se
+            calcula con los factores latentes del generador (contrafactual conocido) y se traduce a satisfacción y
+            minutos vistos con fórmulas declaradas.
+          </p>
+        </header>
+
+        <div class="grid-4">
+          <div class="stat-card accent-card reveal"><strong>+24,3%</strong><span>satisfacción</span><small>2,85 → 3,54 / 5</small></div>
+          <div class="stat-card accent-card reveal"><strong>+49,6%</strong><span>minutos por sesión</span><small>452 → 676 minutos</small></div>
+          <div class="stat-card accent-card reveal"><strong>+48,1%</strong><span>finalización</span><small>43,2% → 64,0%</small></div>
+          <div class="stat-card accent-card reveal"><strong>+39,1%</strong><span>rating esperado</span><small>2,66 → 3,70 / 5</small></div>
+        </div>
+
+        <div class="split">
+          <div class="chart-panel reveal">
+            <div class="chart-head">
+              <h3>Sistema actual vs. sistema nuevo</h3>
+              <p>Promedios por usuario en la simulación A/B.</p>
+            </div>
+            <div class="compare-list">
+              <div class="compare-item">
+                <div class="compare-label"><span>Satisfacción (1-5)</span><b>2,85 → 3,54</b></div>
+                <div class="dual-bar"><i class="old" style="--w:80.4%"></i><i class="new" style="--w:100%"></i></div>
+              </div>
+              <div class="compare-item">
+                <div class="compare-label"><span>Minutos por sesión</span><b>452 → 676</b></div>
+                <div class="dual-bar"><i class="old" style="--w:66.8%"></i><i class="new" style="--w:100%"></i></div>
+              </div>
+              <div class="compare-item">
+                <div class="compare-label"><span>Finalización</span><b>43,2% → 64,0%</b></div>
+                <div class="dual-bar"><i class="old" style="--w:67.5%"></i><i class="new" style="--w:100%"></i></div>
+              </div>
+              <div class="compare-item">
+                <div class="compare-label"><span>Rating esperado (1-5)</span><b>2,66 → 3,70</b></div>
+                <div class="dual-bar"><i class="old" style="--w:71.9%"></i><i class="new" style="--w:100%"></i></div>
+              </div>
+              <div class="legend"><span><i class="dot old"></i> Actual</span><span><i class="dot new"></i> Nuevo</span></div>
+            </div>
+          </div>
+
+          <div class="table-wrap reveal">
+            <table>
+              <caption>Resultados del A/B simulado</caption>
+              <thead><tr><th>Métrica</th><th>Actual</th><th>Nuevo</th><th>Uplift</th><th>IC 95%</th></tr></thead>
+              <tbody>
+                <tr><td>Satisfacción</td><td>2,846</td><td><strong>3,537</strong></td><td>+24,3%</td><td>[0,652; 0,729]</td></tr>
+                <tr><td>Minutos</td><td>451,6</td><td><strong>675,5</strong></td><td>+49,6%</td><td>[211,7; 235,1]</td></tr>
+                <tr><td>Finalización</td><td>0,432</td><td><strong>0,640</strong></td><td>+48,1%</td><td>[0,197; 0,219]</td></tr>
+                <tr><td>Rating esperado</td><td>2,661</td><td><strong>3,701</strong></td><td>+39,1%</td><td>[0,983; 1,093]</td></tr>
+              </tbody>
+            </table>
+            <p class="table-note">Bootstrap pareado con 2.000 remuestreos; p &lt; 0,001 en todas las métricas.</p>
+          </div>
+        </div>
+
+        <div class="split compact">
+          <div class="panel reveal">
+            <h3>Encuestas simuladas</h3>
+            <div class="mini-table">
+              <div class="mini-row head"><span>Indicador</span><span>Actual</span><span>Nuevo</span></div>
+              <div class="mini-row"><span>CSAT (1-5)</span><span>2,84</span><span><strong>3,56</strong></span></div>
+              <div class="mini-row"><span>NPS (0-10)</span><span>4,58</span><span><strong>6,38</strong></span></div>
+              <div class="mini-row"><span>SUS (0-100)</span><span>46,0</span><span><strong>63,3</strong></span></div>
+            </div>
+            <p class="muted">El SUS pasa de “pobre” a “aceptable/bueno”. El NPS sigue siendo moderado, pero la mejora es consistente.</p>
+          </div>
+          <div class="panel reveal">
+            <h3>Instrumentos listos para datos reales</h3>
+            <p>Likert de 5 puntos (relevancia, variedad, facilidad, intención y recomendación), CSAT, NPS y SUS. El CSV generado tiene el formato exacto para reemplazarlo por respuestas reales.</p>
+            <p class="muted">Plan: aleatorización por usuario, 250-400 por brazo para efectos medios, washout de una semana y análisis por segmentos.</p>
+          </div>
+        </div>
+
+        <div class="callout warning reveal">
+          <strong>Importante:</strong> este A/B es una simulación, no un experimento de campo. Supuestos:
+          finalización = 0,10 + 0,80 × relevancia; satisfacción = 1 + 4 × (0,80 × relevancia + 0,20 × diversidad);
+          minutos = duración × finalización. En producción se debe validar con un A/B real midiendo retención,
+          sesiones, tiempo y encuestas.
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== CASES -->
+    <section class="section alt" id="casos">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">08 · Casos de éxito</span>
+          <h2>La personalización es una palanca probada en la industria.</h2>
+          <p class="section-lead">
+            Cifras públicas de plataformas que ya recorrieron este camino. No son una promesa para StreamFlix:
+            son evidencia de que el problema vale la pena y de que el efecto puede ser grande.
+          </p>
+        </header>
+
+        <div class="case-grid">
+          <article class="case-card reveal">
+            <div class="case-top"><span class="case-logo netflix">N</span><span class="case-source">ACM TMIS · 2015</span></div>
+            <strong>≈80%</strong>
+            <h3>Netflix</h3>
+            <p>De las horas vistas, cerca del 80% se influyen por recomendaciones. El sistema se asocia a un valor estimado superior a US$1.000M/año.</p>
+            <a href="https://dl.acm.org/doi/10.1145/2843948" target="_blank" rel="noopener">Gomez-Uribe &amp; Hunt <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="case-card reveal">
+            <div class="case-top"><span class="case-logo youtube">▶</span><span class="case-source">CES 2018</span></div>
+            <strong>≈70%</strong>
+            <h3>YouTube</h3>
+            <p>Alrededor del 70% del tiempo de visualización proviene de recomendaciones, según su CPO Neal Mohan.</p>
+            <a href="https://qz.com/1178125" target="_blank" rel="noopener">Quartz · Neal Mohan <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="case-card reveal">
+            <div class="case-top"><span class="case-logo amazon">a</span><span class="case-source">McKinsey · 2013</span></div>
+            <strong>≈35%</strong>
+            <h3>Amazon</h3>
+            <p>Aproximadamente el 35% de las compras se originan en recomendaciones de producto.</p>
+            <a href="https://www.mckinsey.com/industries/retail/our-insights/how-retailers-can-keep-up-with-consumers" target="_blank" rel="noopener">McKinsey &amp; Company <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="case-card reveal">
+            <div class="case-top"><span class="case-logo spotify">♫</span><span class="case-source">Spotify Newsroom · 2025</span></div>
+            <strong>100.000M+</strong>
+            <h3>Spotify</h3>
+            <p>Discover Weekly superó 100.000M de reproducciones en 10 años y genera más de 56M de nuevos descubrimientos de artistas por semana.</p>
+            <a href="https://newsroom.spotify.com/2025-06-30/discover-weekly-turns-10-celebrating-100-billion-tracks-streamed-and-a-decade-of-personalized-discovery/" target="_blank" rel="noopener">Spotify Newsroom <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="case-card reveal">
+            <div class="case-top"><span class="case-logo disney">D+</span><span class="case-source">Industria</span></div>
+            <strong>Perfil</strong>
+            <h3>Disney+</h3>
+            <p>Personalización de filas y recomendaciones por perfil para reducir la fricción de descubrimiento. Sin cifra pública verificable.</p>
+            <a href="https://www.disneyplus.com" target="_blank" rel="noopener">Disney+ <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+
+        <p class="source-note reveal">El patrón común: menos búsqueda manual, más descubrimiento, mayor retención y mejor uso del catálogo. Las cifras se citan textualmente en la documentación.</p>
+      </div>
+    </section>
+
+    <!-- ====================================================== ARCHITECTURE -->
+    <section class="section" id="arquitectura">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">09 · Arquitectura e infraestructura</span>
+          <h2>De un prototipo en un equipo a 15 millones de suscriptores.</h2>
+          <p class="section-lead">
+            El diseño desacopla ingesta, entrenamiento y serving. Un pico de tráfico no detiene el reentrenamiento
+            y un job de entrenamiento no degrada la latencia de recomendación.
+          </p>
+        </header>
+
+        <div class="flow reveal" aria-label="Flujo de arquitectura">
+          <div class="flow-step"><span>01</span><strong>Ingesta</strong><small>Kafka / MSK</small></div>
+          <div class="flow-step"><span>02</span><strong>Lago</strong><small>S3 + Parquet</small></div>
+          <div class="flow-step"><span>03</span><strong>Feature store</strong><small>Feast + Redis</small></div>
+          <div class="flow-step"><span>04</span><strong>Entrenamiento</strong><small>Spark + scikit-learn</small></div>
+          <div class="flow-step"><span>05</span><strong>Serving</strong><small>FastAPI + ONNX</small></div>
+          <div class="flow-step"><span>06</span><strong>Observabilidad</strong><small>Métricas + drift</small></div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-card reveal"><strong>5,25M</strong><span>usuarios activos/día</span><small>35% de 15M</small></div>
+          <div class="stat-card reveal"><strong>157M</strong><span>recomendaciones/día</span><small>20 por sesión</small></div>
+          <div class="stat-card reveal"><strong>9.000</strong><span>req/s en pico</span><small>×5 sobre el promedio</small></div>
+          <div class="stat-card reveal"><strong>100 TB</strong><span>histórico estimado</span><small>con réplicas y eventos</small></div>
+        </div>
+
+        <div class="split">
+          <div class="table-wrap reveal">
+            <table>
+              <caption>Componentes y función</caption>
+              <thead><tr><th>Capa</th><th>Tecnología</th><th>Función</th></tr></thead>
+              <tbody>
+                <tr><td>Ingesta</td><td>Kafka / Amazon MSK</td><td>Reproducciones, clics, búsquedas y valoraciones</td></tr>
+                <tr><td>Lago de datos</td><td>S3 + Parquet</td><td>Histórico crudo, inmutable y de bajo costo</td></tr>
+                <tr><td>Warehouse</td><td>BigQuery / Snowflake</td><td>SQL analítico, agregados y entrenamiento</td></tr>
+                <tr><td>Feature store</td><td>Feast + Redis</td><td>Features online y offline consistentes</td></tr>
+                <tr><td>Entrenamiento</td><td>Spark + Python</td><td>Reentrenamiento batch semanal</td></tr>
+                <tr><td>Serving</td><td>Kubernetes + FastAPI</td><td>API con p99 &lt; 150 ms</td></tr>
+                <tr><td>Observabilidad</td><td>Prometheus + Grafana</td><td>Latencia, errores, drift y cobertura</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel reveal">
+            <h3>Qué cambia respecto del prototipo</h3>
+            <ul class="check-list">
+              <li>De pandas en memoria a Spark / warehouse distribuido.</li>
+              <li>De matriz densa 5.000 × 5.000 a ANN sobre embeddings.</li>
+              <li>De un job único a orquestación con tareas independientes.</li>
+              <li>De model.joblib a model registry + ONNX + hot-swap.</li>
+              <li>De A/B simulado a experimentación real en línea.</li>
+            </ul>
+            <p class="muted">Degradación elegante: si falla el feature store o el re-ranker, el servicio devuelve el ranking del baseline. La pantalla nunca queda vacía.</p>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-card reveal"><strong>p99</strong><span>&lt; 150 ms</span><small>latencia objetivo de serving</small></div>
+          <div class="stat-card reveal"><strong>99,95%</strong><span>disponibilidad</span><small>mensual</small></div>
+          <div class="stat-card reveal"><strong>&lt; 5 min</strong><span>frescura de features</span><small>online</small></div>
+          <div class="stat-card reveal"><strong>Semanal</strong><span>reentrenamiento</span><small>hot-swap sin downtime</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== COSTS -->
+    <section class="section alt" id="costos">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">10 · Costos estimados</span>
+          <h2>Un orden de magnitud para decidir, no una cotización.</h2>
+          <p class="section-lead">
+            Estimaciones paramétricas en USD con supuestos declarados: 15M de suscriptores, 5,25M DAU, 8M
+            sesiones/día, catálogo de 50.000 títulos y 100 TB históricos. No incluyen CDN de video ni licencias
+            de contenido.
+          </p>
+        </header>
+
+        <div class="grid-3">
+          <div class="cost-card reveal"><span>Infraestructura</span><strong>US$ 15k – 30,5k</strong><small>por mes · cloud, sin CDN de video</small></div>
+          <div class="cost-card reveal"><span>Operación total</span><strong>US$ 55k – 110,5k</strong><small>por mes · incluye equipo de 5 FTE</small></div>
+          <div class="cost-card reveal"><span>Implementación inicial</span><strong>US$ 350k – 650k</strong><small>una vez · 6-9 meses</small></div>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <caption>Desglose mensual de infraestructura</caption>
+            <thead><tr><th>Componente</th><th>Servicio de referencia</th><th>USD/mes mínimo</th><th>USD/mes máximo</th></tr></thead>
+            <tbody>
+              <tr><td>Ingesta de eventos</td><td>Kafka / Amazon MSK</td><td>1.500</td><td>3.000</td></tr>
+              <tr><td>Data lake</td><td>S3 + Parquet</td><td>2.000</td><td>4.000</td></tr>
+              <tr><td>Warehouse</td><td>BigQuery / Snowflake</td><td>4.000</td><td>8.000</td></tr>
+              <tr><td>Feature store</td><td>Feast + Redis</td><td>1.500</td><td>2.500</td></tr>
+              <tr><td>Entrenamiento</td><td>Batch CPU/GPU</td><td>2.000</td><td>5.000</td></tr>
+              <tr><td>Serving</td><td>Kubernetes + balanceador</td><td>3.000</td><td>6.000</td></tr>
+              <tr><td>Observabilidad</td><td>Prometheus + Grafana</td><td>1.000</td><td>2.000</td></tr>
+              <tr class="highlight"><td>Subtotal infraestructura</td><td></td><td><strong>15.000</strong></td><td><strong>30.500</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="split compact">
+          <div class="panel reveal">
+            <h3>Piloto recomendado</h3>
+            <p>Antes de invertir en la plataforma completa, validar el uplift con una cohorte real: 1 ML engineer + 1 data engineer, infraestructura a 1/5 de escala y herramientas gestionadas.</p>
+            <p><strong>US$ 29.000 – 48.000 / mes</strong> durante 3 meses.</p>
+          </div>
+          <div class="panel reveal">
+            <h3>Qué no incluye</h3>
+            <p>CDN de video, licencias de contenido, pagos y costos de adquisición. Son los rubros dominantes de una plataforma de streaming y quedan fuera del alcance del recomendador.</p>
+            <p class="muted">Las cifras son estimaciones, no cotizaciones. Ver supuestos completos en la documentación.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= REPRODUCE -->
+    <section class="section" id="reproducir">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <span class="kicker">11 · Reproducibilidad y entregables</span>
+          <h2>Todo el informe se regenera con un comando.</h2>
+          <p class="section-lead">
+            Semilla fija, datos sintéticos y un pipeline que genera evidencias. El repositorio incluye código,
+            documentación, pruebas y el informe técnico autocontenido.
+          </p>
+        </header>
+
+        <div class="split">
+          <div class="code-card reveal">
+            <div class="code-head"><span>PowerShell</span><button class="copy-btn" id="copyBtn" type="button">Copiar</button></div>
+            <pre><code id="commands">python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+python -m streamflix all
+python -m streamflix recommend --user 42</code></pre>
+            <p class="code-note">El comando <code>all</code> genera datos, entrena, evalúa, simula y crea <code>reports/informe.html</code>.</p>
+          </div>
+
+          <div class="panel reveal">
+            <h3>Qué encontrarás en el repositorio</h3>
+            <ul class="check-list">
+              <li><code>streamflix/</code>: generador, features, seis modelos, ranking recursivo, evaluación y simulación.</li>
+              <li><code>docs/</code>: propuesta, datos, arquitectura, costos y encuestas.</li>
+              <li><code>reports/</code>: informe HTML, métricas JSON, CSV y figuras.</li>
+              <li><code>tests/</code>: 18 pruebas de recursividad, métricas, splits y datos.</li>
+              <li><code>configs/</code>: configuración reproducible por YAML.</li>
+            </ul>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="index.html">Abrir la app interactiva</a>
+              <a class="btn btn-ghost" href="informe.html" target="_blank" rel="noopener">Informe completo</a>
+              <a class="btn btn-ghost repo-link" href="#" target="_blank" rel="noopener">Ver repositorio <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card reveal"><h3>Pruebas</h3><p>18 pruebas unitarias cubren poda, top-k, explicación, métricas, particiones temporales y feature store.</p></div>
+          <div class="card reveal"><h3>Datos</h3><p>5.000 usuarios, 1.200 películas y 297.999 interacciones. MovieLens opcional para validación externa.</p></div>
+          <div class="card reveal"><h3>Informe</h3><p>HTML autocontenido con imágenes incrustadas, tablas y las 11 secciones de la propuesta.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-name">STREAMFLIX <b>LAB</b></span></a>
+        <p>Propuesta de solución y prototipo funcional de un sistema de recomendación personalizado. Datos ficticios reproducibles.</p>
+      </div>
+      <div>
+        <h4>Explorar</h4>
+        <a href="index.html">App interactiva</a>
+        <a href="#resumen">Resumen</a>
+        <a href="#modelos">Modelos</a>
+        <a href="#ab">Comparación A/B</a>
+        <a href="#arquitectura">Arquitectura</a>
+      </div>
+      <div>
+        <h4>Documentación</h4>
+        <a href="informe.html" target="_blank" rel="noopener">Informe técnico</a>
+        <a class="repo-link" href="#" target="_blank" rel="noopener">Repositorio</a>
+        <a href="#reproducir">Cómo reproducir</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span id="year">2026</span> StreamFlix Lab · Prototipo de portafolio. No afiliado a Netflix, YouTube, Amazon, Spotify ni Disney+.</p>
+      <p>Las cifras de costos son estimaciones y el A/B es una simulación declarada.</p>
+    </div>
+  </footer>
+
+  <script src="propuesta.js"></script>
+</body>
+</html>
+
