@@ -1081,11 +1081,17 @@
 
   function posterHTML(movie, match) {
     const poster = movie.poster || {};
-    return `<span class="poster-art motif-${Number(poster.motif) || 0}" aria-hidden="true" style="--c1:${
+    const photo = movie.posterImage
+      ? `<img class="poster-photo" src="${esc(
+          movie.posterImage
+        )}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
+      : "";
+    return `<span class="poster-art${photo ? " has-photo" : ""} motif-${Number(poster.motif) || 0}" aria-hidden="true" style="--c1:${
       poster.c1 || "#101018"
     };--c2:${poster.c2 || "#3a0d12"};--accent:${poster.accent || "#ff4d55"};--angle:${
       Number(poster.angle) || 135
     }deg">
+      ${photo}
       <span class="poster-brand">StreamFlix Lab</span>
       ${match ? `<span class="poster-match">${match}%</span>` : ""}
       <span class="poster-title">${esc(movie.title)}</span>
@@ -1185,7 +1191,10 @@
     dom.heroReason.textContent = reasonText(entry, true);
 
     const poster = movie.poster || {};
+    const photo = movie.posterImage || "";
     dom.heroBackdrop.style.background = `
+      linear-gradient(90deg, rgba(8, 8, 11, 0.96) 0%, rgba(8, 8, 11, 0.82) 42%, rgba(8, 8, 11, 0.38) 100%),
+      ${photo ? `url("${photo}") center / cover no-repeat,` : ""}
       radial-gradient(120% 95% at 72% 12%, ${poster.c2 || "#2a0d12"} 0%, transparent 58%),
       linear-gradient(120deg, #0b0b10 0%, ${poster.c1 || "#11111a"} 56%, #08080b 100%)`;
     dom.heroBackdrop.style.setProperty(
@@ -1956,7 +1965,10 @@
     dom.playerMeta.textContent = `${movie.year} · ${movie.genreLabels.join(
       " · "
     )} · ${movie.duration} min`;
-    dom.playerBackdrop.style.background = `radial-gradient(90% 90% at 50% 20%, ${
+    const playerPhoto = movie.posterImage
+      ? `url("${movie.posterImage}") center / cover no-repeat, `
+      : "";
+    dom.playerBackdrop.style.background = `${playerPhoto}radial-gradient(90% 90% at 50% 20%, ${
       (movie.poster && movie.poster.c2) || "#5f0f0f"
     }cc, transparent 62%), #050507`;
     dom.player.classList.remove("is-playing");

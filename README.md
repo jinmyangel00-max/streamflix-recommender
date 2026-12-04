@@ -41,6 +41,20 @@ La carpeta `site/` contiene una aplicación estática que reutiliza el catálogo
 - Explora el catálogo, busca por título, género o director, guarda una lista y abre el árbol recursivo de cada recomendación.
 - Todo el cálculo ocurre en el navegador; las valoraciones se guardan en `localStorage`.
 
+> **Corte de prueba actual:** la app publicada usa un subconjunto reproducible de **100 películas**, cada una
+> con su foto principal en `site/assets/posters/`. Los informes y las métricas siguen describiendo el
+> experimento completo de 1.200 películas.
+
+Para reconstruir ese corte y descargar una portada por película:
+
+```powershell
+python scripts/make_demo_slice.py --movies 100
+```
+
+El script parte de `artifacts/site_data_full/` (copia del catálogo completo), elige películas que cubren a
+los 13 perfiles, recalcula el onboarding y las valoraciones, y guarda las fotos desde Picsum (Unsplash) en
+`site/assets/posters/`. Si no hay red, genera un degradado de respaldo para que ninguna tarjeta quede vacía.
+
 Para regenerar los JSON que consume la app desde el bundle entrenado:
 
 ```powershell
