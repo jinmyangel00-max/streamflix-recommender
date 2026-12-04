@@ -900,6 +900,18 @@ pre {
   gap: 34px;
 }
 
+/* Render perezoso: las filas y tarjetas fuera de pantalla no pagan layout. */
+.row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
+.catalog-grid > .card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 310px;
+}
+
+
 .row-head {
   display: flex;
   align-items: baseline;
