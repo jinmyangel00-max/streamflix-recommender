@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>StreamFlix · Presentación</title>
+<style>
+  /* ==========================================================================
+     StreamFlix Lab — presentación HTML autocontenida
+     Navegación: ← → / espacio / botones. Descarga: botón "Descargar HTML".
+     ========================================================================== */
+
+  :root {
+    --bg: #08080b;
+    --bg-soft: #0c0c11;
+    --panel: #14141c;
+    --panel-2: #191923;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --text: #f5f5f8;
+    --muted: #a7a7b6;
+    --muted-2: #838394;
+    --red: #e50914;
+    --red-soft: #ff2b36;
+    --green: #46d369;
+    --amber: #f5c518;
+    --display: Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 82% -8%, rgba(229, 9, 20, 0.20), transparent 60%),
+      radial-gradient(700px 500px at -6% 108%, rgba(229, 9, 20, 0.10), transparent 60%),
+      linear-gradient(180deg, #08080b 0%, #0a0a0f 100%);
+  }
+
+  /* ---------------------------------------------------------------- progreso */
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 50;
+  }
+
+  .progress span {
+    display: block;
+    height: 100%;
+    width: 8.33%;
+    background: linear-gradient(90deg, var(--red), var(--red-soft));
+    box-shadow: 0 0 18px rgba(229, 9, 20, 0.7);
+    transition: width 0.35s ease;
+  }
+
+  /* ---------------------------------------------------------------- slides */
+  .deck { min-height: 100vh; }
+
+  .slide {
+    display: none;
+    min-height: 100vh;
+    padding: clamp(48px, 7vh, 84px) clamp(20px, 5vw, 72px) clamp(104px, 14vh, 132px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slide.is-active { display: flex; }
+
+  .slide-inner {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slide.is-active .slide-inner {
+      animation: rise 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+
+  /* ---------------------------------------------------------------- textos */
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--red-soft);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .title {
+    margin: 0 0 18px;
+    font-family: var(--display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 4.6vw, 4.2rem);
+    line-height: 0.98;
+    letter-spacing: 0.01em;
+  }
+
+  .title.display { font-size: clamp(3.6rem, 11vw, 9rem); line-height: 0.86; }
+
+  .accent { color: var(--red); }
+
+  .lead {
+    margin: 0 0 26px;
+    max-width: 820px;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.7vw, 1.32rem);
+  }
+
+  .hint { margin-top: 28px; color: var(--muted-2); font-size: 0.82rem; }
+
+  .flag {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--amber);
+    color: #1a1400;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86em;
+    color: #ffd7d9;
+    background: rgba(229, 9, 20, 0.10);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+
+  /* ---------------------------------------------------------------- píldoras */
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 26px; }
+
+  .pill {
+    padding: 7px 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .pill:nth-child(1) { border-color: rgba(70, 211, 105, 0.35); color: #bff3cb; }
+  .pill:nth-child(2) { border-color: rgba(229, 9, 20, 0.45); color: #ffb3b7; }
+  .pill:nth-child(3) { border-color: rgba(245, 197, 24, 0.35); color: #ffe8a3; }
+
+  .cover-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 8px; }
+
+  .cover-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(229, 9, 20, 0.6);
+    padding-bottom: 2px;
+  }
+
+  .cover-links a:hover { color: var(--red-soft); }
+
+  /* ---------------------------------------------------------------- rejillas */
+  .grid { display: grid; gap: 16px; margin: 8px 0 22px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .card {
+    position: relative;
+    padding: 18px 18px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(25, 25, 35, 0.92), rgba(16, 16, 23, 0.92));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .card h3 { margin: 8px 0 6px; font-size: 1.02rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  .card-num,
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--red-soft);
+  }
+
+  .tag {
+    padding: 3px 8px;
+    border: 1px solid rgba(229, 9, 20, 0.35);
+    border-radius: 999px;
+    background: rgba(229, 9, 20, 0.08);
+    color: #ffb3b7;
+  }
+
+  .tag.green {
+    border-color: rgba(70, 211, 105, 0.35);
+    background: rgba(70, 211, 105, 0.08);
+    color: #bff3cb;
+  }
+
+  /* ---------------------------------------------------------------- cifras */
+  .stats { display: grid; gap: 12px; margin: 16px 0 22px; }
+  .stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .stat {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .stat strong {
+    display: block;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  .stat span { display: block; margin-top: 6px; color: var(--muted); font-size: 0.82rem; }
+
+  .green { color: var(--green); }
+
+  /* ---------------------------------------------------------------- flujo */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 20px; }
+
+  .flow span {
+    padding: 7px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .flow i { color: var(--red-soft); font-style: normal; font-weight: 800; }
+
+  /* ---------------------------------------------------------------- avisos */
+  .callout {
+    margin: 18px 0 0;
+    padding: 14px 16px;
+    border-left: 3px solid var(--red);
+    border-radius: 0 10px 10px 0;
+    background: rgba(229, 9, 20, 0.07);
+    color: #ffd9db;
+    font-size: 0.94rem;
+  }
+
+  .callout.amber {
+    border-left-color: var(--amber);
+    background: rgba(245, 197, 24, 0.07);
+    color: #ffe8a3;
+  }
+
+  /* ---------------------------------------------------------------- tabla */
+  .data-table { width: 100%; border-collapse: collapse; margin: 8px 0 20px; font-size: 0.92rem; }
+  .data-table th,
+  .data-table td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .data-table th { color: var(--muted-2); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table td:first-child { font-weight: 700; }
+
+  /* ---------------------------------------------------------------- preguntas */
+  .qa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+
+  .qa {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(25, 25, 35, 0.9), rgba(14, 14, 20, 0.9));
+  }
+
+  .qa h3 { margin: 0 0 8px; color: #fff; font-size: 1.02rem; }
+  .qa h3::before { content: "Q "; color: var(--red-soft); font-family: var(--display); }
+  .qa p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+  /* ---------------------------------------------------------------- listas */
+  .check-list { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+
+  .check-list li { position: relative; padding-left: 26px; color: var(--muted); font-size: 0.96rem; }
+
+  .check-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--green);
+    font-weight: 900;
+  }
+
+  .steps { margin: 8px 0 22px; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 12px 16px 12px 54px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--muted);
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.8rem;
+  }
+
+  .steps b { color: var(--text); }
+
+  /* ---------------------------------------------------------------- navegador */
+  .browser-diagram { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 10px 0 22px; }
+
+  .browser-box,
+  .storage-box,
+  .cloud-box {
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .browser-box span,
+  .storage-box span {
+    display: block;
+    color: var(--muted-2);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .browser-box strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--amber);
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+  }
+
+  .storage-box code { display: block; margin-top: 6px; font-size: 0.82rem; }
+
+  .arrow { color: var(--red-soft); font-size: 1.4rem; font-weight: 900; }
+
+  .cloud-box {
+    color: var(--muted-2);
+    border-style: dashed;
+    text-decoration: line-through;
+  }
+
+  /* ---------------------------------------------------------------- controles */
+  .controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px clamp(14px, 3vw, 28px);
+    background: rgba(8, 8, 11, 0.86);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .controls-left,
+  .controls-right { display: flex; align-items: center; gap: 8px; }
+
+  .controls button {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  }
+
+  .controls button:hover { background: rgba(229, 9, 20, 0.16); border-color: rgba(229, 9, 20, 0.55); }
+  .controls button:active { transform: translateY(1px); }
+  .controls button:focus-visible { outline: 2px solid var(--red-soft); outline-offset: 2px; }
+
+  #counter { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+
+  #dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .dot.is-active { width: 22px; background: var(--red); }
+
+  /* ---------------------------------------------------------------- aviso */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 78px;
+    transform: translateX(-50%);
+    z-index: 70;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(20, 20, 28, 0.96);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-size: 0.82rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+  /* ---------------------------------------------------------------- responsive */
+  @media (max-width: 860px) {
+    .grid-3, .grid-4, .stats-4, .qa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats-3 { grid-template-columns: 1fr; }
+    .slide { padding-bottom: 150px; }
+    #dots { display: none; }
+  }
+
+  @media (max-width: 620px) {
+    .grid-2, .grid-3, .grid-4, .stats-3, .stats-4, .qa-grid { grid-template-columns: 1fr; }
+    .title { font-size: clamp(1.7rem, 8vw, 2.6rem); }
+    .title.display { font-size: clamp(3rem, 16vw, 5rem); }
+    .controls { flex-wrap: wrap; justify-content: center; }
+  }
+
+  /* ---------------------------------------------------------------- imprimir */
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+
+    html, body { background: #08080b !important; }
+    body::before { display: none; }
+
+    .progress,
+    .controls,
+    .toast { display: none !important; }
+
+    .deck { min-height: 0; }
+
+    .slide {
+      display: flex !important;
+      min-height: 0;
+      height: 7.5in;
+      width: 13.333in;
+      padding: 0.42in 0.6in;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+    .slide-inner { max-width: 100%; }
+    .title { font-size: 2.6rem; }
+    .title.display { font-size: 5rem; }
+    .lead, .card p, .qa p, .check-list li { font-size: 0.82rem; }
+    .grid, .stats { gap: 10px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<main class="deck" id="deck">
+
+  <!-- 1 · PORTADA -->
+  <section class="slide is-active" aria-label="Portada">
+    <div class="slide-inner">
+      <p class="kicker">Demo de portafolio · 2026</p>
+      <h1 class="title display">Stream<span class="accent">Flix</span></h1>
+      <p class="lead">Sistema de recomendación personalizado: calificas 3 películas y el catálogo se reordena en tiempo real.</p>
+      <div class="pills">
+        <span class="pill">Datos sintéticos</span>
+        <span class="pill">Motor híbrido</span>
+        <span class="pill">Sin base de datos</span>
+      </div>
+      <div class="cover-links">
+        <a href="https://streamflix-recommender.vercel.app/" target="_blank" rel="noopener">Ver demo ↗</a>
+        <a href="https://github.com/jinmyangel00-max/streamflix-recommender" target="_blank" rel="noopener">Repositorio ↗</a>
+      </div>
+      <p class="hint">Usa ← → o la barra espaciadora para navegar · F para pantalla completa</p>
+    </div>
+  </section>
+
+  <!-- 2 · LA IDEA -->
+  <section class="slide" aria-label="La idea">
+    <div class="slide-inner">
+      <p class="kicker">La idea</p>
+      <h2 class="title">Calificas. El modelo aprende. El catálogo cambia.</h2>
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="card-num">01</span>
+          <h3>Para ti</h3>
+          <p>Filas que se reordenan con tus estrellas y explican el porcentaje de afinidad.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">02</span>
+          <h3>Incógnito</h3>
+          <p>Prueba recomendaciones sin guardar nada; al salir se borra.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">03</span>
+          <h3>Catálogo</h3>
+          <p>100 películas con portada, filtros, buscador y ficha detallada.</p>
+        </article>
+      </div>
+      <div class="stats stats-3">
+        <div class="stat"><strong>100</strong><span>películas con portada</span></div>
+        <div class="stat"><strong>16</strong><span>tarjetas de onboarding</span></div>
+        <div class="stat"><strong>13</strong><span>perfiles de ejemplo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · MOTOR -->
+  <section class="slide" aria-label="Cómo funciona el motor">
+    <div class="slide-inner">
+      <p class="kicker">Motor</p>
+      <h2 class="title">Cuatro señales, un re-ranking</h2>
+      <div class="flow">
+        <span>Perfil</span><i>→</i>
+        <span>150 candidatos</span><i>→</i>
+        <span>4 señales</span><i>→</i>
+        <span>CART</span><i>→</i>
+        <span>Top 10</span>
+      </div>
+      <div class="grid grid-4">
+        <article class="card">
+          <span class="tag">0.30</span>
+          <h3>Contenido</h3>
+          <p>Género, década, director, idioma y texto.</p>
+        </article>
+        <article class="card">
+          <span class="tag">0.35</span>
+          <h3>Usuarios similares</h3>
+          <p>KNN sobre factores latentes; 40 vecinos.</p>
+        </article>
+        <article class="card">
+          <span class="tag">0.35</span>
+          <h3>SVD</h3>
+          <p>Factores latentes de usuarios y películas.</p>
+        </article>
+        <article class="card">
+          <span class="tag green">0.55</span>
+          <h3>Re-ranking CART</h3>
+          <p>Árbol de decisión que ajusta la probabilidad.</p>
+        </article>
+      </div>
+      <p class="callout">Todo el cálculo ocurre en el navegador: no hay llamadas a un servidor.</p>
+    </div>
+  </section>
+
+  <!-- 4 · DATOS -->
+  <section class="slide" aria-label="De dónde salen los datos">
+    <div class="slide-inner">
+      <div class="flag">La pregunta más frecuente</div>
+      <p class="kicker">Datos</p>
+      <h2 class="title">No son personas reales</h2>
+      <p class="lead">Son datos sintéticos generados por mi pipeline con una semilla fija. Reproducibles, auditables y sin datos personales.</p>
+      <div class="stats stats-4">
+        <div class="stat"><strong>5.000</strong><span>usuarios</span></div>
+        <div class="stat"><strong>1.200</strong><span>películas</span></div>
+        <div class="stat"><strong>297.999</strong><span>interacciones</span></div>
+        <div class="stat"><strong>42</strong><span>semilla</span></div>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Experimento completo</h3>
+          <p>CSV en <code>data/synthetic/</code>. Se regenera con <code>python -m streamflix generate</code>.</p>
+        </article>
+        <article class="card">
+          <h3>Demo publicada</h3>
+          <p>Corte de 100 películas exportado a <code>site/data/catalog.json</code> y <code>engine.json</code>.</p>
+        </article>
+      </div>
+      <p class="callout amber">Los 13 perfiles y los 969 usuarios vecinos también salen de ese dataset sintético.</p>
+    </div>
+  </section>
+
+  <!-- 5 · ALMACENAMIENTO -->
+  <section class="slide" aria-label="Dónde se almacena">
+    <div class="slide-inner">
+      <div class="flag">Dudosa: “¿dónde está la base de datos?”</div>
+      <p class="kicker">Almacenamiento</p>
+      <h2 class="title">Archivos y navegador, no una BD</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>Qué</th><th>Dónde</th><th>Formato</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Dataset completo</td><td><code>data/synthetic/</code></td><td>CSV</td></tr>
+          <tr><td>Web</td><td><code>site/data/</code></td><td>JSON</td></tr>
+          <tr><td>Modelo</td><td><code>artifacts/</code></td><td>joblib</td></tr>
+          <tr><td>Estrellas</td><td><code>localStorage</code></td><td>JSON del navegador</td></tr>
+          <tr><td>Portadas</td><td><code>site/assets/posters/</code></td><td>JPG</td></tr>
+        </tbody>
+      </table>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Por qué no hay BD</h3>
+          <p>Demo estática, un visitante por navegador, datos pequeños, privacidad y reproducibilidad.</p>
+        </article>
+        <article class="card">
+          <h3>Con usuarios reales</h3>
+          <p>PostgreSQL o BigQuery + API + autenticación. Eso ya es producción, no esta demo.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · ESTRELLAS -->
+  <section class="slide" aria-label="Las estrellas del visitante">
+    <div class="slide-inner">
+      <div class="flag">Dudosa: “¿dónde quedan mis estrellas?”</div>
+      <p class="kicker">Valoraciones</p>
+      <h2 class="title">En tu navegador, no en la nube</h2>
+      <div class="browser-diagram">
+        <div class="browser-box">
+          <span>Tu navegador</span>
+          <strong>★★★☆☆</strong>
+        </div>
+        <div class="arrow">→</div>
+        <div class="storage-box">
+          <span>localStorage</span>
+          <code>streamflix.lab.state.v2</code>
+        </div>
+        <div class="cloud-box">servidor ✕</div>
+      </div>
+      <ul class="check-list">
+        <li>Se guardan por perfil; <b>“me”</b> persiste y <b>“incógnito”</b> no.</li>
+        <li>No se envían a ningún servidor: no hay cuentas ni sincronización.</li>
+        <li>Otro dispositivo es otro navegador: no ve tus estrellas.</li>
+        <li>Si borras los datos del navegador, se pierden; el catálogo sigue en JSON.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7 · RESULTADOS -->
+  <section class="slide" aria-label="Resultados">
+    <div class="slide-inner">
+      <p class="kicker">Resultados</p>
+      <h2 class="title">Lo que mejoró el modelo</h2>
+      <div class="stats stats-3">
+        <div class="stat"><strong class="green">+50,1%</strong><span>NDCG@10 vs. sistema actual</span></div>
+        <div class="stat"><strong>2,85 → 3,54</strong><span>satisfacción simulada (1–5)</span></div>
+        <div class="stat"><strong>452 → 676</strong><span>minutos por sesión</span></div>
+      </div>
+      <div class="grid grid-3">
+        <article class="card"><h3>Árbol CART</h3><p>Accuracy 0,705 ± 0,003 · F1 0,514</p></article>
+        <article class="card"><h3>SVD</h3><p>RMSE 0,723 ± 0,001 · MAE 0,589</p></article>
+        <article class="card"><h3>Calidad</h3><p>18 tests · validación cruzada de 5 folds</p></article>
+      </div>
+      <p class="callout amber">El A/B es una simulación declarada; no es una prueba con usuarios reales.</p>
+    </div>
+  </section>
+
+  <!-- 8 · DUDAS 1 -->
+  <section class="slide" aria-label="Preguntas dudosas 1 de 2">
+    <div class="slide-inner">
+      <p class="kicker">Preguntas dudosas · 1/2</p>
+      <h2 class="title">Respuestas cortas</h2>
+      <div class="qa-grid">
+        <article class="qa">
+          <h3>¿Los usuarios son reales?</h3>
+          <p>No. Los genera mi pipeline con semilla 42. No hay datos personales.</p>
+        </article>
+        <article class="qa">
+          <h3>¿Las métricas son inventadas?</h3>
+          <p>No. Salen de un experimento reproducible con validación cruzada y tests. El A/B sí es simulado y está declarado.</p>
+        </article>
+        <article class="qa">
+          <h3>¿Por qué 100 y el informe 1.200?</h3>
+          <p>La demo usa un corte de 100 para cargar rápido; el informe documenta el experimento completo.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · DUDAS 2 -->
+  <section class="slide" aria-label="Preguntas dudosas 2 de 2">
+    <div class="slide-inner">
+      <p class="kicker">Preguntas dudosas · 2/2</p>
+      <h2 class="title">Respuestas cortas</h2>
+      <div class="qa-grid">
+        <article class="qa">
+          <h3>¿Las fotos son reales?</h3>
+          <p>No: son placeholders de Picsum. Se reemplazan por <code>&lt;id&gt;.jpg</code> en <code>site/assets/posters/</code>.</p>
+        </article>
+        <article class="qa">
+          <h3>¿Dónde están los CSV en GitHub?</h3>
+          <p>No se suben: <code>data/synthetic/</code> está en <code>.gitignore</code>. Se regeneran con la semilla.</p>
+        </article>
+        <article class="qa">
+          <h3>¿Se comparten las valoraciones?</h3>
+          <p>No; cada navegador guarda las suyas. Para compartirlas haría falta BD + backend.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · LÍMITES -->
+  <section class="slide" aria-label="Límites declarados">
+    <div class="slide-inner">
+      <p class="kicker">Honestidad</p>
+      <h2 class="title">Límites declarados</h2>
+      <div class="grid grid-2">
+        <article class="card"><h3>Datos ficticios</h3><p>Demuestran metodología; no se extrapolan métricas a usuarios reales.</p></article>
+        <article class="card"><h3>A/B simulado</h3><p>Supuestos explícitos; falta experimentación en línea.</p></article>
+        <article class="card"><h3>Costos estimados</h3><p>Órdenes de magnitud, no cotizaciones.</p></article>
+        <article class="card"><h3>Portadas placeholder</h3><p>Fotos de Picsum; los títulos son ficticios.</p></article>
+      </div>
+      <p class="callout">Declarar los límites también es parte del trabajo.</p>
+    </div>
+  </section>
+
+  <!-- 11 · DEMO -->
+  <section class="slide" aria-label="Demo en vivo">
+    <div class="slide-inner">
+      <p class="kicker">Demo en vivo</p>
+      <h2 class="title">Guion en 6 pasos</h2>
+      <ol class="steps">
+        <li><b>Onboarding:</b> califica 3 películas.</li>
+        <li><b>Para ti:</b> observa cómo cambian las filas y el % de afinidad.</li>
+        <li><b>Incógnito:</b> prueba sin guardar y vuelve a tu perfil.</li>
+        <li><b>Perfiles:</b> cambia a una persona del dataset.</li>
+        <li><b>Catálogo:</b> filtra, busca y abre una ficha.</li>
+        <li><b>Árbol:</b> muestra la explicación recursiva.</li>
+      </ol>
+      <div class="cover-links">
+        <a href="https://streamflix-recommender.vercel.app/" target="_blank" rel="noopener">Abrir demo ↗</a>
+        <a href="https://streamflix-recommender.vercel.app/propuesta" target="_blank" rel="noopener">Propuesta ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · CIERRE -->
+  <section class="slide" aria-label="Cierre">
+    <div class="slide-inner">
+      <p class="kicker">Gracias</p>
+      <h2 class="title display">¿Preguntas<span class="accent">?</span></h2>
+      <p class="lead">StreamFlix · Datos sintéticos · A/B simulado · Sin base de datos</p>
+      <div class="cover-links">
+        <a href="https://streamflix-recommender.vercel.app/" target="_blank" rel="noopener">streamflix-recommender.vercel.app ↗</a>
+        <a href="https://github.com/jinmyangel00-max/streamflix-recommender" target="_blank" rel="noopener">github.com/jinmyangel00-max/streamflix-recommender ↗</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="controls" aria-label="Controles de la presentación">
+  <div class="controls-left">
+    <button id="prev" type="button" aria-label="Diapositiva anterior">←</button>
+    <button id="next" type="button" aria-label="Diapositiva siguiente">→</button>
+    <span id="counter" aria-live="polite">1 / 12</span>
+  </div>
+  <nav id="dots" aria-label="Ir a una diapositiva"></nav>
+  <div class="controls-right">
+    <button id="fullscreen" type="button" aria-label="Pantalla completa">⛶</button>
+    <button id="download" type="button" aria-label="Descargar la presentación en HTML">Descargar HTML</button>
+    <button id="print" type="button" aria-label="Imprimir o guardar como PDF">PDF</button>
+  </div>
+</footer>
+
+<script>
+  /* ======================================================================
+     Navegación, descarga y pantalla completa de la presentación.
+     ====================================================================== */
+  (function () {
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dots = document.getElementById("dots");
+    const counter = document.getElementById("counter");
+    const bar = document.getElementById("progressBar");
+    let index = 0;
+
+    // Puntos de navegación
+    slides.forEach(function (_, i) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "dot";
+      dot.setAttribute("aria-label", "Ir a la diapositiva " + (i + 1));
+      dot.addEventListener("click", function () { show(i); });
+      dots.appendChild(dot);
+    });
+    const dotEls = Array.from(dots.children);
+
+    function show(nextIndex) {
+      index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+
+      slides.forEach(function (slide, i) {
+        slide.classList.toggle("is-active", i === index);
+      });
+
+      dotEls.forEach(function (dot, i) {
+        dot.classList.toggle("is-active", i === index);
+        dot.setAttribute("aria-current", i === index ? "true" : "false");
+      });
+
+      counter.textContent = (index + 1) + " / " + slides.length;
+      bar.style.width = (((index + 1) / slides.length) * 100) + "%";
+
+      try {
+        history.replaceState(null, "", "#" + (index + 1));
+      } catch (error) {
+        /* file:// puede bloquear replaceState en algunos navegadores. */
+      }
+    }
+
+    function next() { show(index + 1); }
+    function prev() { show(index - 1); }
+
+    document.getElementById("next").addEventListener("click", next);
+    document.getElementById("prev").addEventListener("click", prev);
+
+    // Teclado
+    window.addEventListener("keydown", function (event) {
+      const target = event.target;
+      if (target && typeof target.closest === "function" && target.closest("input, textarea, select")) {
+        return;
+      }
+
+      if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(event.key)) {
+        event.preventDefault();
+        next();
+      } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        prev();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        show(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        show(slides.length - 1);
+      } else if (event.key === "f" || event.key === "F") {
+        toggleFullscreen();
+      }
+    });
+
+    // Deslizar en móvil
+    let startX = null;
+    let startY = null;
+    const deck = document.getElementById("deck");
+
+    deck.addEventListener("touchstart", function (event) {
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+    }, { passive: true });
+
+    deck.addEventListener("touchend", function (event) {
+      if (startX === null) return;
+      const dx = event.changedTouches[0].clientX - startX;
+      const dy = event.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) next();
+        else prev();
+      }
+      startX = null;
+      startY = null;
+    }, { passive: true });
+
+    // Pantalla completa
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        const root = document.documentElement;
+        if (root.requestFullscreen) root.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    document.getElementById("fullscreen").addEventListener("click", toggleFullscreen);
+    document.getElementById("print").addEventListener("click", function () { window.print(); });
+
+    // Descargar una copia limpia del HTML
+    document.getElementById("download").addEventListener("click", function () {
+      const clone = document.documentElement.cloneNode(true);
+
+      const cloneDots = clone.querySelector("#dots");
+      if (cloneDots) cloneDots.innerHTML = "";
+
+      clone.querySelectorAll(".slide").forEach(function (slide, i) {
+        slide.classList.toggle("is-active", i === 0);
+      });
+
+      clone.querySelectorAll(".toast").forEach(function (toast) { toast.remove(); });
+
+      const cloneCounter = clone.querySelector("#counter");
+      if (cloneCounter) cloneCounter.textContent = "1 / " + slides.length;
+
+      const cloneBar = clone.querySelector("#progressBar");
+      if (cloneBar) cloneBar.style.width = ((1 / slides.length) * 100) + "%";
+
+      const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "streamflix-presentacion.html";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+
+      toast("Presentación descargada");
+    });
+
+    // Aviso flotante
+    function toast(message) {
+      const node = document.createElement("div");
+      node.className = "toast";
+      node.textContent = message;
+      document.body.appendChild(node);
+      requestAnimationFrame(function () { node.classList.add("show"); });
+      setTimeout(function () {
+        node.classList.remove("show");
+        setTimeout(function () { node.remove(); }, 250);
+      }, 1800);
+    }
+
+    // Diapositiva inicial desde el hash (#3, por ejemplo)
+    const fromHash = parseInt(location.hash.replace("#", ""), 10);
+    show(Number.isFinite(fromHash) && fromHash >= 1 ? fromHash - 1 : 0);
+  })();
+</script>
+</body>
+</html>

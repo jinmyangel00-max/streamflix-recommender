@@ -168,12 +168,4 @@
     });
   }
 
-  /* ------------------------------------------- Año y enlaces de informe */
-
-  document.querySelectorAll('a[href="informe.html"]').forEach(function (link) {
-    if (!link.getAttribute("target")) {
-      link.target = "_blank";
-      link.rel = "noopener";
-    }
-  });
 })();

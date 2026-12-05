@@ -69,7 +69,7 @@ python -m http.server 8765 --directory site
 # http://localhost:8765/
 ```
 
-`site/propuesta.html` y `site/informe.html` documentan los 11 puntos y las evidencias.
+`site/propuesta.html` documenta los 11 puntos y las evidencias.
 
 ### Despliegue
 
